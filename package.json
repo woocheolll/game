@@ -1,0 +1,11 @@
+{
+  "name": "game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "같은 와이파이에서 폰과 PC로 함께 하는 2인용 게임방",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test games/bots.test.cjs games/omok/engine.test.cjs games/moonlit/engine.test.cjs games/envelope/engine.test.cjs games/peaks/engine.test.cjs"
+  },
+  "engines": { "node": ">=20" }
+}

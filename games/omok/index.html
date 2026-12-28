@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>오목</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--soft:#eef2f6;--ink:#17212c;--mute:#566473;--line:#cdd6df;--go:#1d5fa8;--goink:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#161d25;--soft:#212b36;--ink:#eef2f6;--mute:#a8b5c2;--line:#3a4755;--go:#8fc1f5;--goink:#10202f}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+main{width:min(100%,calc(100dvh - 235px));min-width:min(100%,340px);max-width:760px;margin:auto;padding:0 8px 16px}
+header{display:flex;gap:8px;align-items:center;padding:10px 0}h1{font-size:21px;margin:0;flex:1}
+button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:9px;padding:8px 13px;background:var(--bg);cursor:pointer}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.who div{display:flex;align-items:center;gap:9px;background:var(--soft);border:2px solid transparent;border-radius:9px;padding:7px 11px;min-width:0}
+.who div.on{border-color:var(--go)}.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who i{width:20px;height:20px;border-radius:50%;flex:none;border:1px solid #58626d}.b{background:#15191e}.w{background:#fff}
+svg{display:block;width:100%;border-radius:8px;touch-action:manipulation;cursor:pointer}
+#bar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:60px;padding-top:8px;text-align:center}
+.go{background:var(--go);color:var(--goink);border-color:var(--go);font-weight:700;padding:10px 26px}
+.net{margin:0;color:var(--mute);font-size:14px;text-align:center}.net b{color:var(--ink);user-select:all}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);max-width:440px;width:calc(100% - 32px);padding:22px}dialog::backdrop{background:#0009}dialog h2{margin:0 0 10px;font-size:20px}dialog ul{padding-left:20px}.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+</style></head><body><main>
+<header><h1>오목</h1><button id="home" hidden>게임 목록</button><button id="seat" hidden></button><button id="help">규칙</button><button id="new">새 판</button></header>
+<div class="who" id="who"></div>
+<svg id="board" viewBox="0 0 150 150" tabindex="0" role="application" aria-label="오목판. 방향키로 자리를 고르고 엔터로 둡니다."></svg>
+<div id="bar" role="status"></div><p class="net" id="net" hidden></p></main>
+<dialog id="rules"><h2>오목 규칙</h2><ul><li>흑이 먼저 두고, 돌 <b>다섯 개 이상</b>을 가로, 세로, 대각선으로 먼저 이으면 이깁니다.</li><li><b>삼삼은 둘 수 없습니다.</b> 한 수로 양쪽이 열린 셋을 동시에 두 개 만드는 자리입니다. 흑과 백 모두 같습니다.</li><li>자리를 고른 뒤 <b>두기</b>를 누르거나 같은 자리를 한 번 더 누르면 놓입니다.</li><li>새 판마다 흑과 백이 바뀝니다.</li></ul><form method="dialog" class="acts"><button>닫기</button></form></dialog>
+<dialog id="join"><h2>자리 고르기</h2><p>두 자리가 모두 찼습니다. 연결이 끊긴 사람의 자리에는 대신 앉을 수 있습니다.</p><div class="acts"><button data-seat="0" style="flex:1"></button><button data-seat="1" style="flex:1"></button></div><p id="jm" role="alert"></p><form method="dialog" class="acts"><button>구경만 하기</button></form></dialog>
+<script src="engine.js"></script><script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),{N}=Game;
+// 서버로 열면 각자 기기에서, 파일로 열면 한 화면에서 번갈아 둔다.
+const NET=location.protocol.startsWith('http'),SOLO=location.search==='?solo',ROOM=`/api/${SOLO?'s':'g'}/omok/`,SAVE='omok-local',token=()=>localStorage.getItem('gameroom-token');
+let g,pick=null,net={seat:-1,seats:[],urls:[],rev:0},busy=false,es,asked=false,off=false;
+const me=()=>NET?net.seat:g.turn,mine=()=>g.phase==='play'&&me()===g.turn&&!busy&&!off;
+const X=p=>5+p%N*10,Y=p=>5+Math.floor(p/N)*10,color=i=>i===g.first?'흑':'백';
+function draw(msg){
+ $('#who').innerHTML=[g.first,1-g.first].map(i=>`<div class="${g.phase==='play'&&g.turn===i?'on':''}"><i class="${i===g.first?'b':'w'}"></i><span>${esc(g.players[i].name)}${NET&&me()===i?' (나)':''}</span></div>`).join('');
+ let s='<rect width="150" height="150" fill="#dcb26c"/><path stroke="#5c4322" stroke-width=".35" fill="none" d="';
+ for(let i=0;i<N;i++)s+=`M5 ${5+i*10}H145M${5+i*10} 5V145`;s+='"/>';
+ for(const x of [3,7,11])for(const y of [3,7,11])if((x===7)===(y===7))s+=`<circle cx="${5+x*10}" cy="${5+y*10}" r="1.1" fill="#5c4322"/>`;
+ g.board.forEach((c,p)=>{if(c>=0){const b=c===g.first;s+=`<circle cx="${X(p)}" cy="${Y(p)}" r="4.5" fill="${b?'#15191e':'#fff'}" stroke="${b?'#000':'#7d7568'}" stroke-width=".3"/>`;if(g.line?.includes(p))s+=`<circle cx="${X(p)}" cy="${Y(p)}" r="2.9" fill="none" stroke="#e0352b" stroke-width="1"/>`;else if(p===g.last)s+=`<circle cx="${X(p)}" cy="${Y(p)}" r="1.3" fill="#e0352b"/>`}});
+ const why=pick!=null&&mine()?Game.blocked(g,pick):null;
+ if(pick!=null&&mine())s+=why?`<path d="M${X(pick)-3} ${Y(pick)-3}l6 6m0-6l-6 6" stroke="#c4221a" stroke-width="1.3"/>`:`<circle cx="${X(pick)}" cy="${Y(pick)}" r="4.5" fill="${g.turn===g.first?'#15191e':'#fff'}" opacity=".6"/><circle cx="${X(pick)}" cy="${Y(pick)}" r="5.3" fill="none" stroke="#1d5fa8" stroke-width=".8"/>`;
+ $('#board').innerHTML=s;
+ const b=$('#bar'),n=esc(g.players[g.turn].name);
+ if(off)b.textContent='서버와 연결이 끊겼습니다. 다시 연결하는 중…';
+ else if(g.phase==='over')b.innerHTML=`<b>${g.winner==='draw'?'무승부입니다':`${esc(g.players[g.winner].name)} (${color(g.winner)}) 승리!`}</b>${me()<0?'':'<button class="go" data-do="again">한 판 더</button>'}`;
+ else if(msg)b.textContent=msg;
+ else if(busy)b.textContent='보내는 중…';
+ else if(!mine())b.innerHTML=`<span><b>${n}</b> 차례를 기다리는 중입니다.</span>`;
+ else b.innerHTML=`<span>${why??`<b>${n}</b> (${color(g.turn)}) 차례입니다.${pick==null?' 둘 자리를 고르세요.':''}`}</span>${pick!=null&&!why?'<button class="go" data-do="put">두기</button>':''}`}
+async function api(p,v){const r=await fetch(ROOM+p,{method:'POST',body:JSON.stringify({token:token(),...v})});const j=await r.json();if(!r.ok)throw Error(j.error);return j}
+const why=e=>e instanceof TypeError?'연결이 끊겼습니다. 잠시 후 다시 해 주세요.':e.message;
+async function put(){if(!mine()||pick==null||Game.blocked(g,pick))return;const action={type:'put',at:pick};
+ if(!NET){g=Game.act(g,action);pick=null;store();draw();return}
+ busy=true;draw();let m;try{await api('act',{rev:net.rev,action})}catch(e){m=why(e)}busy=false;draw(m)}
+const store=()=>{try{localStorage.setItem(SAVE,JSON.stringify(g))}catch{}};
+$('#board').onclick=e=>{if(!mine())return;const r=$('#board').getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*N),y=Math.floor((e.clientY-r.top)/r.height*N);if(x<0||y<0||x>=N||y>=N)return;const p=y*N+x;if(g.board[p]!==Game.EMPTY)return;if(p===pick)put();else{pick=p;draw()}};
+$('#board').onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!mine())return;if(d){e.preventDefault();const c=pick??g.last??112,x=c%N,y=Math.floor(c/N);pick=pick==null?c:Math.min(N-1,Math.max(0,y+d[1]))*N+Math.min(N-1,Math.max(0,x+d[0]));draw()}else if(e.key==='Enter'){e.preventDefault();put()}};
+function again(){pick=null;if(NET)return api('new').catch(e=>draw(why(e)));g=Game.newGame(['1번','2번'],Math.random,1-g.first);store();draw()}
+document.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(d?.do==='put')put();else if(d?.do==='again')again();else if(d?.seat!=null)api('join',{seat:+d.seat}).then(()=>$('#join').close(),x=>{$('#jm').textContent=why(x)})});
+$('#new').onclick=()=>{if(g.phase==='over'||!g.moves||confirm('지금 판을 끝내고 새로 시작할까요?'+(NET&&!SOLO?' 상대 화면도 함께 바뀝니다.':'')))again()};
+$('#help').onclick=()=>$('#rules').showModal();$('#home').onclick=()=>location.href='/';
+$('#seat').onclick=async()=>{if(net.seat<0){$('#jm').textContent='';$('#join').showModal()}else if(confirm(SOLO?'나갈까요? 이 판은 사라집니다.':'자리에서 나갈까요? 둘 다 나가면 이 판은 사라집니다.')){try{await api('leave');es?.close();location.href='/'}catch(e){draw(why(e))}}};
+function status(){$('#home').hidden=$('#seat').hidden=false;$('#seat').textContent=net.seat<0?'참가':'나가기';$('#new').hidden=net.seat<0;
+ net.seats.forEach((x,i)=>{const b=$(`[data-seat="${i}"]`);b.disabled=x.taken&&x.online;b.textContent=x.taken?x.online?`${x.name} 앉음`:`${x.name} 대신 앉기`:'빈자리에 앉기'});
+ const o=net.seats[1-net.seat],n=$('#net');n.hidden=net.seat<0||o.online;if(!n.hidden)n.innerHTML=o.taken?'상대의 연결이 끊겼습니다. 돌아오면 이어서 할 수 있습니다.':net.urls.length?`상대를 기다리는 중입니다. 접속 주소: <b>http://${esc(net.urls[0])}</b>`:'상대를 기다리는 중입니다.'}
+// 떠난 화면이 연결을 붙잡고 있으면 브라우저의 동시 연결 한도가 차서 다음 화면이 멈춘다.
+addEventListener('pagehide',()=>es?.close());addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+function connect(){es?.close();es=new EventSource(ROOM+'events?token='+encodeURIComponent(token()??''));
+ es.onmessage=e=>{const x=JSON.parse(e.data),changed=x.rev!==net.rev||off||!g;if(x.g.last!==g?.last||x.g.board[pick]!==Game.EMPTY)pick=null;net=x;g=x.g;off=false;if(changed)draw();status();if(net.seat<0&&!asked){asked=true;$('#join').showModal()}};
+ es.onerror=()=>{off=true;if(g)draw();if(es.readyState===2)setTimeout(connect,3000)}}
+if(NET)api('join').then(r=>{asked=r.seat>=0;connect()},e=>{if(e instanceof TypeError)$('#bar').textContent='서버에 연결할 수 없습니다. 새로고침해 주세요.';else location.replace('/')});
+else{try{g=JSON.parse(localStorage.getItem(SAVE))}catch{}g??=Game.newGame(['1번','2번']);draw()}
+</script></body></html>

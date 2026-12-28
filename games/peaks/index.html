@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>다섯 봉우리</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--soft:#eef2f6;--ink:#17212c;--mute:#566473;--line:#cdd6df;--go:#1d5fa8;--goink:#fff;--s0:#2f78b7;--s1:#2f7d45;--s2:#c2412d;--s3:#94690a;--s4:#8145a8}
+@media(prefers-color-scheme:dark){:root{--bg:#161d25;--soft:#212b36;--ink:#eef2f6;--mute:#a8b5c2;--line:#3a4755;--go:#8fc1f5;--goink:#10202f}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Pretendard","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+main{max-width:860px;margin:auto;padding:0 10px 215px}
+header{display:flex;gap:8px;align-items:center;padding:10px 0;flex-wrap:wrap}h1{font-size:21px;margin:0;flex:1;white-space:nowrap}
+button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:9px;padding:7px 12px;background:var(--bg);cursor:pointer}button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.who{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:6px 2px;padding-left:8px;border-left:4px solid transparent}.who.on{border-color:var(--go)}.who b{font-size:16px}.who small{color:var(--mute);font-size:13px}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.route{background:var(--soft);border:2px solid transparent;border-radius:9px;padding:5px;min-height:84px;display:flex;flex-direction:column;gap:4px;text-align:left}
+.route.can{border-color:var(--go)}.route .nm{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink);flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:3px}.chip{background:var(--c);color:#fff;border-radius:5px;min-width:22px;height:23px;padding:0 3px;display:grid;place-items:center;font-weight:700;font-size:14px}.chip.new{outline:3px solid #e8a317}
+.mid{margin:9px 0}.pile{padding:0;height:66px;border-radius:9px;border:2px dashed var(--line);background:none;font-size:12px;color:var(--mute);display:grid;place-items:center}
+.pile.has{border:3px solid var(--c);background:var(--soft);color:var(--ink)}.pile b{display:block;font-size:20px;line-height:1.1}.pile.can{outline:3px solid var(--go);outline-offset:1px}
+.dock{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:8px 10px 11px}.dock>*{max-width:840px;margin:0 auto}
+.hand{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.card{padding:5px 0 3px;border:3px solid transparent;border-radius:9px;background:var(--c);color:#fff;text-align:center;font-weight:800;font-size:22px;line-height:1.15;overflow:hidden}
+.card svg{display:block;width:26px;height:20px;margin:0 auto}.card small{display:block;font-size:11px;font-weight:600}.card.gear{font-size:16px;line-height:1.58}.card.sel{outline:4px solid #e8a317;transform:translateY(-5px)}
+#bar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;min-height:46px;padding-top:8px}
+.go{background:var(--go);color:var(--goink);border-color:var(--go);font-weight:700}
+#log{list-style:none;padding:0;margin:12px 2px;font-size:13px;color:var(--mute)}.net{margin:0 2px 8px;color:var(--mute);font-size:14px}.net b{color:var(--ink);user-select:all}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);max-width:500px;width:calc(100% - 32px);padding:22px}dialog::backdrop{background:#0009}dialog h2{margin:0 0 10px;font-size:20px}dialog ul{padding-left:20px}dialog li{margin-bottom:6px}.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+@media(max-width:480px){h1{flex-basis:100%;font-size:18px}header{padding:8px 0 4px}header button{padding:5px 10px;font-size:14px}.route{padding:4px;min-height:76px}.card svg{width:22px;height:16px}}
+</style></head><body><main>
+<header><h1>다섯 봉우리</h1><button id="home">게임 목록</button><button id="seat" hidden></button><button id="help">규칙</button><button id="new" hidden>새 게임</button></header>
+<p class="net" id="net" hidden></p><div id="foe"></div><div class="five mid" id="piles"></div><div id="own"></div><ul id="log"></ul></main>
+<div class="dock"><div class="hand" id="hand"></div><div id="bar" role="status"></div></div>
+<dialog id="rules"><h2>다섯 봉우리 규칙</h2><p>3라운드 동안 점수를 더 많이 모으면 이깁니다.</p><ul>
+<li>내 차례에는 카드 1장을 <b>내 산에 놓거나 버리고</b>, 1장을 가져옵니다. 손에는 늘 8장이 있습니다.</li>
+<li>산에는 <b>점점 높은 숫자만</b> 놓을 수 있습니다. 건너뛰어도 되지만 되돌아갈 수는 없습니다.</li>
+<li><b>장비</b>는 숫자보다 먼저 놓아야 하고, 1장이면 2배, 2장이면 3배, 3장이면 4배가 됩니다. 손해도 똑같이 커집니다.</li>
+<li>카드는 더미나, 산별로 <b>버린 카드의 맨 위</b>에서 가져옵니다. 방금 내가 버린 카드는 안 됩니다.</li>
+<li><b>점수:</b> 오르기 시작한 산마다 (숫자의 합 - 20) x 배수. 시작하지 않은 산은 0점입니다.</li>
+<li>더미의 마지막 카드를 가져가면 라운드가 바로 끝납니다. 앞선 사람이 다음 라운드를 먼저 시작합니다.</li></ul><form method="dialog" class="acts"><button>닫기</button></form></dialog>
+<dialog id="join"><h2>자리 고르기</h2><p>두 자리가 모두 찼습니다. 연결이 끊긴 사람의 자리에는 대신 앉을 수 있습니다.</p><div class="acts"><button data-seat="0" style="flex:1"></button><button data-seat="1" style="flex:1"></button></div><p id="jm" role="alert"></p><form method="dialog" class="acts"><button>구경만 하기</button></form></dialog>
+<script src="engine.js"></script><script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),SOLO=location.search==='?solo',ROOM=`/api/${SOLO?'s':'g'}/peaks/`,token=()=>localStorage.getItem('gameroom-token'),{PEAKS}=Game;
+// 산마다 모양이 달라 색을 구분하기 어려워도 알아볼 수 있다.
+const ART=['<path d="M2 22 16 3l14 19z" fill="#cfe6f8"/><path d="m11 10 5-7 5 7-3 2-2-2-2 2z" fill="#fff"/>','<path d="M8 3l7 10h-4l5 9H1l5-9H2zM24 6l6 8h-3l4 8H18l3-8h-3z" fill="#c9ebcf"/>','<path d="M2 22 11 8h10l9 14z" fill="#ffd2c4"/><path d="M16 1c4 4 3 7 0 7s-4-3 0-7z" fill="#ffe27a"/>','<path d="M1 22c5-12 11-12 15-4 4-6 9-6 15 4z" fill="#ffe6a8"/><circle cx="25" cy="6" r="3.5" fill="#fff3cf"/>','<path d="m10 2 7 7-3 13H6L3 9zM23 7l6 5-2 10h-8l-1-9z" fill="#ead3f7"/>'];
+let g,net={seat:-1,seats:[],urls:[],rev:0},busy=false,off=false,es,asked=false,sel=null;
+const me=()=>net.seat,mine=()=>me()>=0&&!busy&&!off&&(g.phase==='between'?!g.players[me()].ready:g.phase!=='over'&&g.turn===me()),face=c=>c.n||'장비',sg=n=>(n>0?'+':'')+n;
+function draw(msg){const w=me()<0?0:me(),A=g.players[w],B=g.players[1-w],my=mine(),c=my&&g.phase==='place'?A.hand?.find(x=>x.id===sel):null,pull=my&&g.phase==='draw'?Game.drawable(g):[];
+ const side=(p,i)=>{const live=g.phase!=='over'&&g.phase!=='between';return `<div class="who ${live&&g.turn===i?'on':''}"><b>${esc(p.name)}${me()===i?' (나)':''}</b><small>이번 라운드 ${sg(Game.scoreOf(p))}점, ${live?'앞 라운드까지':'합계'} <b>${p.total}점</b></small></div><div class="five">${p.routes.map((r,s)=>{const can=i===w&&c&&c.s===s&&Game.fits(r,c);return `<${i===w?`button data-route="${s}" ${can?'':'disabled'}`:'div'} class="route ${can?'can':''}" style="--c:var(--s${s})"><span class="nm"><span>${PEAKS[s]}</span><span>${r.length?sg(Game.worth(r)):''}</span></span><span class="chips">${r.map(x=>`<span class="chip ${g.last?.id===x.id?'new':''}">${x.n||'x'}</span>`).join('')}</span></${i===w?'button':'div'}>`}).join('')}</div>`};
+ $('#foe').innerHTML=side(B,1-w);$('#own').innerHTML=side(A,w);
+ $('#piles').innerHTML=g.piles.map((p,s)=>{const t=p.at(-1),can=(c&&c.s===s)||pull.includes(s);return `<button class="pile ${t?'has':''} ${can?'can':''}" style="--c:var(--s${s})" data-pile="${s}" ${can?'':'disabled'} aria-label="버린 ${PEAKS[s]} ${t?face(t):'없음'}"><span>${t?`<b>${face(t)}</b>버림 ${p.length}장`:'버리는 곳'}</span></button>`}).join('');
+ $('#hand').innerHTML=me()<0||!A.hand?'':[...A.hand].sort((a,b)=>a.s-b.s||a.n-b.n||a.id-b.id).map(x=>`<button class="card ${x.n?'':'gear'} ${sel===x.id?'sel':''}" style="--c:var(--s${x.s})" data-card="${x.id}" ${my&&g.phase==='place'?'':'disabled'}><svg viewBox="0 0 32 24" aria-hidden="true">${ART[x.s]}</svg>${face(x)}<small>${PEAKS[x.s]}</small></button>`).join('');
+ $('#log').innerHTML=g.log.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('');bar(msg,c)}
+function bar(msg,c){const b=$('#bar'),info=`${g.round}/${Game.ROUNDS}라운드, 더미 ${g.left}장`,[p,q]=g.players;let h;
+ if(off)h='서버와 연결이 끊겼습니다. 다시 연결하는 중…';
+ else if(g.phase==='over')h=`<span><b>${g.winner==='draw'?'무승부입니다!':esc(g.players[g.winner].name)+' 승리!'}</b> ${esc(p.name)} ${p.total}점, ${esc(q.name)} ${q.total}점</span>${me()<0?'':'<button class="go" data-do="again">한 판 더</button>'}`;
+ else if(msg)h=esc(msg);else if(busy)h='보내는 중…';
+ else if(g.phase==='between')h=`<span><b>${g.round}라운드 끝.</b> ${esc(p.name)} ${sg(p.scores.at(-1))}점, ${esc(q.name)} ${sg(q.scores.at(-1))}점</span>${mine()?'<button class="go" data-do="ready">다음 라운드</button>':'<span>상대를 기다리는 중입니다.</span>'}`;
+ else if(!mine())h=`<span><b>${esc(g.players[g.turn].name)}</b> 차례를 기다리는 중입니다. (${info})</span>`;
+ else if(g.phase==='draw')h=`<span>카드를 1장 가져오세요. (${info})</span><button class="go" data-do="deck">더미에서 뽑기</button>`;
+ else if(c){const ok=Game.fits(g.players[me()].routes[c.s],c);h=`<span><b>${Game.label(c)}</b>${ok?'':'은(는) 산에 놓을 수 없습니다'}</span>${ok?'<button class="go" data-do="play">산에 놓기</button>':''}<button data-do="discard">버리기</button>`}
+ else h=`<span>내 차례입니다. 카드를 고르세요. (${info})</span>`;
+ b.innerHTML=h}
+async function api(p,v){const r=await fetch(ROOM+p,{method:'POST',body:JSON.stringify({token:token(),...v})});const j=await r.json();if(!r.ok)throw Error(j.error);return j}
+const why=e=>e instanceof TypeError?'연결이 끊겼습니다. 잠시 후 다시 해 주세요.':e.message;
+async function send(action){if(!mine())return;busy=true;draw();let m;try{await api('act',{rev:net.rev,action})}catch(e){m=why(e)}busy=false;draw(m)}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset;
+ if(d.card!=null){sel=sel===+d.card?null:+d.card;draw();$(`[data-card="${d.card}"]`)?.focus()}
+ else if(d.route!=null||d.do==='play')send({type:'play',id:sel});else if(d.do==='discard'||(d.pile!=null&&g.phase==='place'))send({type:'discard',id:sel});
+ else if(d.pile!=null)send({type:'draw',from:+d.pile});else if(d.do==='deck')send({type:'draw',from:'deck'});else if(d.do==='ready')send({type:'ready'});
+ else if(d.do==='again')api('new').catch(x=>draw(why(x)));else if(d.seat!=null)api('join',{seat:+d.seat}).then(()=>$('#join').close(),x=>{$('#jm').textContent=why(x)})});
+$('#new').onclick=()=>{if(g.phase==='over'||confirm('지금 게임을 끝내고 새로 시작할까요?'+(SOLO?'':' 상대 화면도 함께 바뀝니다.')))api('new').catch(x=>draw(why(x)))};
+$('#help').onclick=()=>$('#rules').showModal();$('#home').onclick=()=>location.href='/';
+$('#seat').onclick=async()=>{if(net.seat<0){$('#jm').textContent='';$('#join').showModal()}else if(confirm(SOLO?'나갈까요? 이 판은 사라집니다.':'자리에서 나갈까요? 둘 다 나가면 이 판은 사라집니다.')){try{await api('leave');es?.close();location.href='/'}catch(e){draw(why(e))}}};
+function status(){$('#seat').hidden=false;$('#seat').textContent=net.seat<0?'참가':'나가기';$('#new').hidden=net.seat<0;
+ net.seats.forEach((x,i)=>{const b=$(`[data-seat="${i}"]`);b.disabled=x.taken&&x.online;b.textContent=x.taken?x.online?`${x.name} 앉음`:`${x.name} 대신 앉기`:'빈자리에 앉기'});
+ const o=net.seats[1-net.seat],n=$('#net');n.hidden=net.seat<0||o.online;if(!n.hidden)n.innerHTML=o.taken?'상대의 연결이 끊겼습니다. 돌아오면 이어서 할 수 있습니다.':net.urls.length?`상대를 기다리는 중입니다. 접속 주소: <b>http://${esc(net.urls[0])}</b>`:'상대를 기다리는 중입니다.'}
+// 떠난 화면이 연결을 붙잡고 있으면 브라우저의 동시 연결 한도가 차서 다음 화면이 멈춘다.
+addEventListener('pagehide',()=>es?.close());addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+function connect(){es?.close();es=new EventSource(ROOM+'events?token='+encodeURIComponent(token()??''));
+ es.onmessage=e=>{const x=JSON.parse(e.data),changed=x.rev!==net.rev||off||!g;net=x;g=x.g;off=false;if(changed){sel=null;draw()}status();if(net.seat<0&&!asked){asked=true;$('#join').showModal()}};
+ es.onerror=()=>{off=true;if(g)draw();if(es.readyState===2)setTimeout(connect,3000)}}
+if(!location.protocol.startsWith('http'))$('#bar').textContent='서로의 손패를 숨겨야 해서 각자 기기로만 할 수 있습니다. start.bat을 실행해 주세요.';
+else api('join').then(r=>{asked=r.seat>=0;connect()},e=>{if(e instanceof TypeError)$('#bar').textContent='서버에 연결할 수 없습니다. 새로고침해 주세요.';else location.replace('/')});
+</script></body></html>
