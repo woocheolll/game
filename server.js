@@ -7,7 +7,7 @@ const http = require('node:http'), fs = require('node:fs'), path = require('node
 const { randomUUID } = require('node:crypto'), { spawn } = require('node:child_process');
 const PORT = Number(process.env.PORT ?? 4700), DATA = process.env.DATA_DIR ?? path.join(__dirname, 'data'), GAMES = path.join(__dirname, 'games');
 const BOT = 'bot', BOT_DELAY = Number(process.env.BOT_DELAY ?? 900);
-const EMPTY = '빈 자리', TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const EMPTY = '빈 자리', TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
 fs.mkdirSync(DATA, { recursive: true });
 const read = (n, d) => { try { return JSON.parse(fs.readFileSync(path.join(DATA, n), 'utf8')); } catch { return d; } };
 const write = (n, v) => { const f = path.join(DATA, n); fs.writeFileSync(`${f}.tmp`, JSON.stringify(v)); fs.renameSync(`${f}.tmp`, f); };
@@ -109,7 +109,7 @@ function post(p, b, req) {
 
 const server = http.createServer(async (req, res) => {
   const json = (c, v) => { res.writeHead(c, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(v)); };
-  const file = (f) => { if (!fs.existsSync(f)) fail(404, '없는 주소입니다'); res.writeHead(200, { 'Content-Type': `${TYPES[path.extname(f)]}; charset=utf-8`, 'Cache-Control': 'no-cache' }); res.end(fs.readFileSync(f)); };
+  const file = (f) => { if (!fs.existsSync(f)) fail(404, '없는 주소입니다'); res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] + (f.endsWith('.jpg') ? '' : '; charset=utf-8'), 'Cache-Control': f.endsWith('.jpg') ? 'max-age=86400' : 'no-cache' }); res.end(fs.readFileSync(f)); };
   try {
     // 주소로 직접 들어온 요청만 받는다(외부 웹사이트를 통한 조작 차단).
     const host = req.headers.host ?? '', origin = req.headers.origin;
@@ -117,6 +117,7 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x'), p = url.pathname;
     if (req.method === 'POST') return json(200, post(p, await body(req), req));
     if (p === '/') return file(path.join(__dirname, 'home.html'));
+    if (p === '/theme.css' || /^\/img\/[\w-]+\.jpg$/.test(p)) return file(path.join(__dirname, p));
     const ev = p.match(/^\/api\/([gs])\/([\w-]+)\/events$/), r = ev && (ev[1] === 's' ? solo(ev[2], url.searchParams.get('token'), false) : rooms.get(ev[2]));
     if (r) {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });

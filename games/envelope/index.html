@@ -1,39 +1,32 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>비밀 봉투</title>
+<link rel="stylesheet" href="../../theme.css">
 <style>
-:root{color-scheme:light dark;--bg:#fff;--soft:#eef2f6;--ink:#17212c;--mute:#566473;--line:#cdd6df;--go:#1d5fa8;--goink:#fff;--c0:#2b4a80;--c1:#f2b27a}
-@media(prefers-color-scheme:dark){:root{--bg:#161d25;--soft:#212b36;--ink:#eef2f6;--mute:#a8b5c2;--line:#3a4755;--go:#8fc1f5;--goink:#10202f;--c0:#3f66a8}}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
-main{max-width:900px;margin:auto;padding:0 12px 130px}
-header{display:flex;gap:8px;align-items:center;padding:10px 0;flex-wrap:wrap}h1{font-size:21px;margin:0;flex:1;white-space:nowrap}
-button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:9px;padding:8px 13px;background:var(--bg);cursor:pointer}button:disabled{cursor:default}
-:focus-visible{outline:3px solid var(--go);outline-offset:2px}
-.zone{background:var(--soft);border:2px solid transparent;border-radius:12px;padding:12px;margin-bottom:12px}.zone.on{border-color:var(--go)}
-h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}h2 small{color:var(--mute);font-weight:400;font-size:14px}
-.row{display:flex;flex-wrap:wrap;gap:10px 6px;align-items:flex-start}
-.env{width:50px;height:68px;padding:0;border-radius:6px;border:2px solid transparent;display:grid;place-items:center;position:relative;font-size:23px;font-weight:800;overflow:hidden}
-.c0{background:var(--c0);color:#fff}.c1{background:var(--c1);color:#3b2107}.cx{background:#8593a1;color:#fff}
-.env:before{content:"";position:absolute;inset:0 0 auto;height:22px;background:#0003;clip-path:polygon(0 0,100% 0,50% 100%)}
+main{max-width:900px;margin:auto;padding:0 12px 130px}header{padding:10px 4px}
+.zone{background:var(--panel);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shade)}.zone.on{box-shadow:0 0 0 3px var(--navy)}
+h2{font-size:15px;margin:0 0 12px;display:flex;justify-content:space-between;gap:8px}h2 small{color:var(--mute);font-weight:400;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px 7px;align-items:flex-start}
+/* 닫힌 봉투는 색을 채우고 뚜껑 선을 그린다. 공개된 봉투는 속지(밝은 종이)로 보인다. */
+.c0{--c:var(--navy);--f:var(--cream)}.c1{--c:var(--sky);--f:var(--navy)}.cx{--c:var(--clay);--f:#fff}
+.env{width:52px;height:72px;padding:0;border-radius:8px;display:grid;place-items:center;position:relative;font-size:23px;font-weight:800;overflow:hidden;background:var(--c);color:var(--f);box-shadow:inset 0 0 0 1px #22324166}
+.env:before{content:"";position:absolute;inset:0 0 auto;height:22px;background:currentColor;opacity:.2;clip-path:polygon(0 0,100% 0,50% 100%)}
 .env span{position:relative;top:8px}.env.blank span{font-size:15px}
-.env.up{background:#fff;color:#17212c;border:3px solid var(--c0)}.env.up.c1{border-color:#d98a45}.env.up:before{display:none}.env.up span{top:0}
-.env.sel{outline:4px solid #e0352b;outline-offset:1px}.env.new{box-shadow:0 0 0 3px #58c48d}.env.ghost{border:2px dashed var(--ink)}
-.cell{width:50px}.cell small{display:block;text-align:center;font-size:12px;line-height:1.3;color:var(--mute);min-height:16px}
-.slot{width:28px;height:68px;padding:0;border:2px dashed var(--mute);background:none;color:var(--mute);font-size:19px}
-.mid{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 2px 12px}.pile{display:flex;align-items:center;gap:8px;font-weight:700}.pile:disabled{opacity:.55}.pile i{width:22px;height:30px;border-radius:3px}
-.pad{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}.pad button{padding:10px 0;font-weight:700}.pad button:disabled{opacity:.3;text-decoration:line-through}.pad .sel{background:var(--go);color:var(--goink)}
-#log{list-style:none;padding:0;margin:0 2px;font-size:14px;color:var(--mute)}
-#bar{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:12px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;min-height:70px}
-.go{background:var(--go);color:var(--goink);border-color:var(--go);font-weight:700;padding:10px 20px}
-.net{margin:0 2px 10px;color:var(--mute);font-size:14px}.net b{color:var(--ink);user-select:all}
-dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);max-width:480px;width:calc(100% - 32px);padding:22px}dialog::backdrop{background:#0009}dialog h2{font-size:20px}dialog ul{padding-left:20px}dialog li{margin-bottom:6px}.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
-@media(max-width:480px){h1{flex-basis:100%}.env,.cell{width:44px}.env,.slot{height:60px}.slot{width:24px}}
+.env.up{background:#fffaf0;color:var(--ink);box-shadow:inset 0 0 0 1px #22324140,inset 0 -9px 0 var(--c)}.env.up:before{display:none}.env.up span{top:-4px}
+.env.new{outline:2px solid var(--blue);outline-offset:2px}.env.sel{outline:3px solid var(--navy);outline-offset:2px}.env.ghost{outline:2px dashed var(--navy);outline-offset:2px}
+.cell{width:52px}.cell small{display:block;text-align:center;font-size:12px;line-height:1.3;color:var(--mute);min-height:16px;margin-top:3px}
+.slot{width:28px;height:72px;padding:0;border:2px dashed var(--blue);background:none;font-size:19px}
+.mid{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 2px 12px}.pile{display:flex;align-items:center;gap:9px;font-weight:700;background:var(--panel);box-shadow:var(--shade)}button.pile:not(:disabled){box-shadow:0 0 0 3px var(--navy)}span.pile{padding:8px 14px;border-radius:9px}.mid button:disabled{opacity:.75}.pile i{width:20px;height:28px;border-radius:4px;background:var(--c);box-shadow:inset 0 0 0 1px #22324166}
+.pad{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}.pad button{padding:10px 0;font-weight:700}.pad button:disabled{opacity:.35;text-decoration:line-through}.pad .sel{background:var(--go);color:var(--goink)}
+#log{list-style:none;padding:0;margin:0 6px;font-size:14px}
+#bar{position:fixed;inset:auto 0 0;background:var(--panel);box-shadow:0 -4px 18px #22324126;padding:12px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;min-height:70px;font-size:16px}
+.go{padding:10px 20px}.net{margin:0 4px 10px;font-size:14px}
+@media(max-width:480px){.zone{padding:12px}.env,.cell{width:45px}.env,.slot{height:63px}.slot{width:24px}}
 </style></head><body><main>
 <header><h1>비밀 봉투</h1><button id="home">게임 목록</button><button id="seat" hidden></button><button id="help">규칙</button><button id="new" hidden>새 판</button></header>
 <p class="net" id="net" hidden></p><section id="foe" class="zone"></section><div class="mid" id="mid"></div><section id="own" class="zone"></section><ul id="log"></ul></main>
 <div id="bar" role="status"></div>
 <dialog id="rules"><h2>비밀 봉투 규칙</h2><p>상대의 봉투를 먼저 모두 열면 이깁니다.</p><ul>
-<li>남색과 살구색 봉투에 1~12와 <b>백지(조커)</b>가 한 장씩 있고, 4장씩 받고 시작합니다.</li>
+<li>남색과 하늘색 봉투에 1~12와 <b>백지(조커)</b>가 한 장씩 있고, 4장씩 받고 시작합니다.</li>
 <li>봉투는 왼쪽부터 <b>작은 숫자</b> 순서입니다. 숫자가 같으면 남색이 왼쪽입니다. <b>백지는 아무 데나</b> 둘 수 있습니다.</li>
 <li>내 차례에 봉투를 한 장 뽑고, 상대 봉투 하나를 골라 숫자를 맞힙니다.</li>
 <li><b>맞히면</b> 그 봉투가 열리고, 더 맞히거나 멈출 수 있습니다. 멈추면 뽑은 봉투는 숨긴 채 내 줄에 들어갑니다.</li>

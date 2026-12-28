@@ -1,7 +1,7 @@
 // 오목 규칙. 15x15, 다섯 개 이상 이으면 승리, 흑백 모두 삼삼 금지.
 (function (root) {
   const N = 15, DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]], EMPTY = -1;
-  const meta = { title: '오목', desc: '돌 다섯 개를 먼저 한 줄로 이으면 이기는 2인용 게임' };
+  const meta = { title: '오목', desc: '다섯 개를 먼저 한 줄로 잇기' };
   const at = (b, x, y) => (x < 0 || y < 0 || x >= N || y >= N ? null : b[y * N + x]);
 
   /** (x, y)를 지나는 같은 색 줄과, 줄 양 끝이 비었는지 */

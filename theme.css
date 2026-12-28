@@ -1,0 +1,17 @@
+/* 모든 화면이 함께 쓰는 색과 기본 모양. 바탕은 모래색(--sand)이다. */
+:root{color-scheme:light;--cream:#F3EBDD;--sand:#D7C6B0;--sky:#C2D7E6;--blue:#5D88A6;--navy:#223241;
+ --clay:#94774F; /* 다섯 가지를 구분할 때만 쓰는 짙은 모래색 */
+ --bg:var(--sand);--panel:var(--cream);--raise:#E6D9C5;--line:#CDBCA4;--ink:var(--navy);--mute:#4d5963;--go:var(--navy);--goink:var(--cream);--shade:0 1px 2px #2232411f,0 6px 18px #22324126}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Pretendard","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+/* 폰에서도 배경이 스크롤을 따라 움직이지 않게 따로 깐다. */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#D7C6B0c4,#D7C6B0c4),url(img/wood.jpg) center/cover}
+button{font:inherit;color:inherit;border:0;border-radius:9px;padding:8px 14px;background:var(--raise);cursor:pointer}button:disabled{cursor:default}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+header{display:flex;align-items:center;gap:4px}h1{font-size:19px;font-weight:800;margin:0;flex:1;white-space:nowrap}
+header button{background:none;font-size:14px;font-weight:600;padding:7px 10px}header button:hover{background:#f3ebdd99}
+.go{background:var(--go)!important;color:var(--goink);font-weight:700}
+.net{color:var(--ink)}.net b{user-select:all}
+dialog{border:0;border-radius:16px;background:var(--panel);color:var(--ink);max-width:520px;width:calc(100% - 32px);padding:24px;box-shadow:0 20px 60px #22324166}dialog::backdrop{background:#22324180}dialog h2{margin:0 0 10px;font-size:19px;color:var(--ink)}dialog li{margin-bottom:7px}dialog ul{padding-left:20px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+@media(max-width:620px){h1{font-size:17px}header button{padding:6px 7px;font-size:13px}}

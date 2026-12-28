@@ -1,6 +1,6 @@
 // 다섯 봉우리 규칙. 산마다 고도 2~10과 장비 3장, 모두 60장. 장비는 n이 0이다.
 (function (root) {
-  const meta = { title: '다섯 봉우리', desc: '낮은 카드부터 놓아 산을 오르고, 오를 산을 잘 고르는 2인용 게임' };
+  const meta = { title: '다섯 봉우리', desc: '낮은 카드부터 놓아 산 오르기' };
   const PEAKS = ['눈산', '숲산', '불산', '모래산', '수정산'], HAND = 8, ROUNDS = 3, COST = 20;
   const CARDS = PEAKS.flatMap((_, s) => Array.from({ length: 12 }, (_, i) => ({ id: s * 12 + i, s, n: i < 3 ? 0 : i - 1 })));
   const label = (c) => `${PEAKS[c.s]} ${c.n || '장비'}`;

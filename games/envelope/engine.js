@@ -1,8 +1,8 @@
 // 비밀 봉투 규칙. 두 색 봉투에 1~12와 백지(0)가 한 장씩, 모두 26장.
 // 백지가 있다는 사실은 view()를 거친 상대 화면에 어떤 형태로도 드러나면 안 된다.
 (function (root) {
-  const COLORS = ['남색', '살구색'], MAX = 12, BLANK = 0;
-  const meta = { title: '비밀 봉투', desc: '상대가 숨긴 봉투 속 숫자를 먼저 모두 맞히는 2인용 추리 게임' };
+  const COLORS = ['남색', '하늘색'], MAX = 12, BLANK = 0;
+  const meta = { title: '비밀 봉투', desc: '상대 봉투 속 숫자 맞히기' };
   const key = (t) => t.n * 2 + t.c;
   const label = (n) => (n === BLANK ? '백지' : String(n));
   const sorted = (tiles) => { const k = tiles.filter((t) => t.n !== BLANK).map(key); return k.every((x, i) => !i || k[i - 1] < x); };

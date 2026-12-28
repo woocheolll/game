@@ -1,50 +1,48 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>달빛 공방</title>
+<link rel="stylesheet" href="../../theme.css">
 <style>
-:root{--bg:#243447;--panel:#2e4259;--line:#48607a;--ink:#f1f5f8;--mute:#b4c3d1;--paper:#edf2f5;--dark:#1c2937;--moon:#ffe08a;--k0:#8a5a35;--k1:#1c7f93;--k2:#b8406a;--k3:#c4631c;--k4:#4a4f63}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Pretendard","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;padding-bottom:84px}
-button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px}
-button:disabled{cursor:default;opacity:.5}:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
-header{display:flex;align-items:center;gap:10px;padding:12px 20px}h1{font-size:21px;margin:0;flex:1}
-h2{font-size:14px;margin:0 0 8px;color:var(--mute);font-weight:600}
-.table{display:grid;grid-template-columns:230px minmax(0,1fr) 230px;gap:18px;max-width:1360px;margin:auto;padding:0 20px;align-items:start}
-.player{background:var(--panel);border-radius:12px;padding:14px;border:2px solid transparent}.player.on{border-color:var(--moon)}
-.who{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.who b{font-size:17px;overflow-wrap:anywhere}.who span{font-size:26px;font-weight:800;white-space:nowrap}.who small{font-size:13px;color:var(--mute);font-weight:400}
-.turn{color:var(--moon);font-size:13px;min-height:20px}
-.stock{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;margin:8px 0 14px;align-items:center}.stock .h{font-size:12px;color:var(--mute)}.stock b{text-align:right;font-variant-numeric:tabular-nums}
-.stock button{padding:3px 8px;display:flex;align-items:center;gap:6px;border-color:var(--moon)}
-.nm{display:flex;align-items:center;gap:7px}.ic{width:22px;height:22px;flex:none}
-.supply{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:10px}
-.mat{padding:8px 4px;text-align:center;position:relative;opacity:1!important}.mat .ic{width:26px;height:26px;display:block;margin:0 auto 2px}.mat b{font-size:18px;margin-left:4px}
-.mat.moon{border-color:var(--moon);box-shadow:inset 0 0 0 1px var(--moon)}.mat em{font-style:normal;font-size:12px;color:var(--moon);display:block;min-height:17px}.mat{padding:4px!important}
-.mat.sel{background:var(--paper);color:var(--dark)}.mat.sel em{color:var(--dark)}
-.row{display:grid;gap:10px;margin-bottom:10px}
-.row{grid-template-columns:repeat(4,minmax(0,1fr))}.tier{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.tier h2{margin:0}.tier button{padding:4px 11px;font-size:13px}.tier button.sel{background:var(--moon);color:var(--dark)}
-.back{min-height:44px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;color:var(--mute);font-size:13px}
-.card{background:var(--paper);color:var(--dark);border:3px solid transparent;border-radius:10px;padding:0;text-align:left;overflow:hidden;display:flex;flex-direction:column;min-height:116px;opacity:1!important}
-.card .top{background:var(--c);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:2px 9px;width:100%}.card .top b{font-size:20px;line-height:1.2}
-.card .art{width:100%;height:28px;margin:3px 0 0}.card strong{padding:2px 9px;font-size:15px}
-.cost{display:flex;flex-wrap:wrap;gap:2px 5px;padding:1px 8px 6px;margin-top:auto;font-weight:700}.cost span{display:flex;align-items:center;gap:3px}.cost .ic{width:18px;height:18px}.cost .ok{opacity:.45}
-.card.can{border-color:#58c48d}.card.sel{border-color:var(--moon);outline:3px solid var(--moon)}
-.empty{border:1px dashed var(--line);border-radius:10px;min-height:116px}
-.jobs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.jobs span{background:var(--panel);border-radius:8px;padding:6px 11px}.jobs b{color:var(--moon);margin-left:7px}
-.held{display:grid;gap:8px}.held .card{min-height:0}.held .art{display:none}.held .card strong{padding-top:6px}
-.note{color:var(--mute);font-size:13px;margin:0}
-.dock{position:fixed;inset:auto 0 0;background:var(--dark);border-top:1px solid var(--line)}#mini{display:none}
-.bar{padding:11px 20px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
-.bar button.go{background:var(--moon);color:var(--dark);border-color:var(--moon);font-weight:700}
-#log{list-style:none;margin:0;padding:0;font-size:13px;color:var(--mute)}
-dialog{border:0;border-radius:14px;background:var(--panel);color:var(--ink);max-width:540px;width:calc(100% - 32px);padding:24px}dialog::backdrop{background:#0b121bb8}dialog h2{font-size:21px;color:var(--ink)}dialog li{margin-bottom:7px}dialog ul{padding-left:20px}
+:root{--k0:var(--clay);--k1:var(--sky);--k2:var(--cream);--k3:var(--blue);--k4:var(--navy);--k5:var(--sand);--f0:#fff;--f1:var(--navy);--f2:var(--navy);--f3:#fff;--f4:var(--cream);--f5:var(--navy)}
+body{padding-bottom:80px}button:disabled{opacity:.45}
+header{padding:10px 20px}h2{font-size:13px;margin:0 0 8px;color:var(--mute);font-weight:600}
+.table{display:grid;grid-template-columns:220px minmax(0,1fr) 220px;gap:14px;max-width:1340px;margin:auto;padding:0 20px;align-items:start}
+/* 재료 표시는 어디서나 같은 모양: 단색 원 안의 기호 */
+.ic{width:22px;height:22px;flex:none;padding:4px;border-radius:50%;background:var(--k);color:var(--f);fill:currentColor;box-shadow:inset 0 0 0 1px #22324159}
+.player,.board{background:var(--panel);border-radius:16px;padding:16px;box-shadow:var(--shade)}
+.who{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.who b{font-size:16px;overflow-wrap:anywhere}.who span{font-size:26px;font-weight:700;white-space:nowrap}.who small{font-size:13px;color:var(--mute);font-weight:400}
+.turn{font-weight:700;font-size:13px;min-height:20px}
+.stock{display:grid;grid-template-columns:1fr auto auto;gap:6px 16px;margin:10px 0 14px;align-items:center}.stock .h{font-size:12px;color:var(--mute)}.stock b{text-align:right}.stock button{padding:3px 8px;display:flex;align-items:center;gap:6px;box-shadow:inset 0 0 0 1px var(--go)}
+.nm{display:flex;align-items:center;gap:8px}.note{color:var(--mute);font-size:13px;margin:0}
+.board{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:16px}
+#market{display:grid;gap:8px}.row{display:grid;grid-template-columns:72px repeat(4,minmax(0,1fr));gap:8px}
+.pile,.mid .card,.empty{height:clamp(116px,calc((100vh - 300px)/3),158px)}
+.pile{padding:4px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:1!important}.pile i{font:700 22px/1.3 inherit;font-style:normal;letter-spacing:.04em}.pile small{font-size:12px;color:var(--mute)}.pile u{text-decoration:none;font-size:12px;margin-top:8px;font-weight:700}.pile:disabled u{visibility:hidden}.pile.out{opacity:.35!important}
+.card{position:relative;background:#fffaf0;color:var(--ink);border-radius:10px;padding:0 0 8px;text-align:left;display:flex;flex-direction:column;opacity:1!important;overflow:hidden;box-shadow:0 0 0 1px #2232412e,0 2px 5px #22324124}
+.card .top{display:flex;justify-content:space-between;align-items:center;width:100%;height:42px;padding:0 9px 0 11px;background:var(--c);color:var(--f);border-bottom:1px solid #2232411f}.card .top b{font-size:25px;line-height:1}.card .top .ic{width:30px;height:30px;padding:3px;background:none;box-shadow:none}
+.card strong{font-size:13px;font-weight:600;margin-top:auto;padding:0 10px;white-space:nowrap}
+.cost{display:grid;grid-template-columns:repeat(2,40px);gap:3px;margin:4px 9px 0;font-size:13px;font-weight:800;line-height:19px}.cost span{display:flex;align-items:center;justify-content:center;gap:3px;border-radius:10px;background:var(--c);color:var(--f);box-shadow:inset 0 0 0 1px #22324159}.cost .ic{width:12px;height:12px;padding:0;background:none;box-shadow:none}.cost .ok{opacity:.34}
+.card.can{box-shadow:0 0 0 3px var(--blue)}.pile.sel,.card.sel{box-shadow:0 0 0 4px var(--navy)}
+.empty,.back{border:1px solid var(--line);border-radius:10px}.back{min-height:44px;display:grid;place-items:center;color:var(--mute);font-size:13px}
+.supply{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding-top:14px;border-top:1px solid var(--line)}
+.mat{background:none;padding:0;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:9px;text-align:left;line-height:1.2;opacity:1!important}.mat .ic{grid-row:1/3;width:44px;height:44px;padding:10px}.mat b{font-size:18px;align-self:end}.mat span{font-size:12px;color:var(--mute);align-self:start}
+.mat.zero{opacity:.3!important}.mat.sel .ic{outline:3px solid var(--navy);outline-offset:2px}.mat.sel span{color:var(--ink);font-weight:700}
+.jobs{display:grid;gap:8px;margin-bottom:18px}.jobs span{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border-radius:10px;background:var(--raise);font-weight:700}.jobs b{font-size:18px;margin-right:auto}.jobs i{font-style:normal;display:flex;align-items:center;gap:3px;font-size:13px}.jobs .ic{width:18px;height:18px;padding:3px}.jobs .gone{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--mute);font-weight:400;font-size:13px}
+#log{list-style:none;margin:0;padding:0;font-size:13px;color:var(--mute)}#log li{margin-bottom:5px}
+.held{display:grid;gap:8px}.held .card{min-height:0}.held .card strong{margin-top:7px}
+.dock{position:fixed;inset:auto 0 0;background:var(--panel);box-shadow:0 -4px 18px #22324126}#mini{display:none}
+.bar{padding:11px 20px;min-height:60px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
 dialog label{display:block;margin-bottom:10px}dialog input{font:inherit;width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:3px}
-.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
-.net{margin:0 20px 12px;color:var(--mute)}.net b{color:var(--moon);font-size:17px;user-select:all}
-@media(max-width:980px){body{padding-bottom:150px}#mini{display:flex;justify-content:center;align-items:center;gap:4px;padding:7px 6px 0}#mini>*{display:flex;align-items:center;gap:2px;padding:3px 5px;border-radius:7px;background:var(--panel);font-weight:700;font-size:14px;border:1px solid transparent}#mini button{border-color:var(--moon)}#mini small{color:#7fdcab;font-size:12px}#mini .ic{width:17px;height:17px}.bar{padding:8px 10px 11px}.table{grid-template-columns:1fr 1fr;padding:0 12px;gap:12px}.mid{grid-column:1/-1;grid-row:1}}
-@media(max-width:620px){header{padding:10px 12px;flex-wrap:wrap}h1{font-size:18px;flex-basis:100%}.table{padding:0 8px!important}.row{gap:5px;margin-bottom:10px}.supply{gap:4px;margin-bottom:10px}.mat{font-size:11px;padding:6px 0}.mat .ic{width:26px;height:26px}.mat b{display:block;margin:0;font-size:17px;line-height:1.2}.mat em{font-size:11px}.mid .card strong,.mid .card .art{display:none}.mid .card .top{padding:3px 6px;font-size:12px}.mid .card .top b{font-size:18px}.mid .cost{display:grid;grid-template-columns:1fr 1fr;gap:3px 2px;padding:6px 5px;margin:0}.jobs{gap:5px;margin-bottom:10px}.jobs span{padding:4px 7px;font-size:12px}.player{padding:10px}.mid .card,.empty{min-height:88px}.stock{gap:4px 8px}}
+.net{margin:0 20px 12px;color:var(--mute)}.net b{color:var(--ink);font-size:17px;user-select:all}
+@media(max-width:980px){body{padding-bottom:140px}#mini{display:flex;justify-content:center;align-items:center;gap:9px;padding:9px 6px 0;font-weight:700;font-size:14px}#mini>*{display:flex;align-items:center;gap:3px;white-space:nowrap}#mini button{padding:2px 4px;box-shadow:inset 0 0 0 1px var(--go)}#mini small{color:#3d6785;font-weight:800;font-size:12px}#mini .ic{width:19px;height:19px;padding:3px}.bar{padding:6px 10px 10px;min-height:52px}.table{grid-template-columns:1fr 1fr;padding:0 12px;gap:10px}.mid{grid-column:1/-1;grid-row:1}}
+@media(max-width:620px){header{padding:6px 10px}.table{padding:0 6px;gap:8px}.player{padding:12px}.stock{gap:6px 9px}
+.board{grid-template-columns:minmax(0,1fr);gap:9px;padding:8px}.side{display:contents}.side h2{display:none}.jobs{order:-1;grid-template-columns:repeat(3,1fr);gap:5px;margin:0}.jobs span{min-height:34px;padding:4px 5px;gap:3px;justify-content:space-between}.jobs b{font-size:14px;margin:0}.jobs i{font-size:12px;gap:1px}.jobs .ic{width:14px;height:14px;padding:2px}#log{order:9;padding:4px 2px 0}
+#market{gap:5px}.row{grid-template-columns:40px repeat(4,minmax(0,1fr));gap:5px}.pile,.mid .card,.empty{height:104px}.pile{padding:0;border-radius:8px}.pile i{font-size:17px}.pile small,.pile u{font-size:11px;line-height:1.25}.pile u{width:26px}
+.mid .card{padding-bottom:5px;border-radius:8px}.mid .card strong{display:none}.mid .card .top{height:34px;padding:0 6px 0 8px}.mid .card .top b{font-size:21px}.mid .card .top .ic{width:24px;height:24px;padding:2px}.mid .cost{grid-template-columns:1fr 1fr;margin:auto 5px 0;gap:3px;font-size:12px}.mid .cost span{gap:2px}
+.supply{gap:2px;padding-top:9px}.mat{display:flex;flex-direction:column;gap:2px;text-align:center}.mat .ic{width:38px;height:38px;padding:9px;margin-bottom:2px}.mat b,.mat span{align-self:center}.mat b{font-size:16px}}
 </style></head><body>
 <header><h1>달빛 공방</h1><button id="home" hidden>게임 목록</button><button id="seat" hidden></button><button id="help">규칙</button><button id="new">새 게임</button></header>
 <p class="net" id="net" role="status" hidden></p><main class="table"><section class="player" id="p0"></section>
-<section class="mid"><h2>재료 창고</h2><div class="supply" id="supply"></div><h2>의뢰 (그 종류의 작품을 갖추면 자동으로 3점)</h2><div class="jobs" id="jobs"></div><div id="market"></div><h2>최근 행동</h2><ul id="log"></ul></section>
+<section class="mid"><div class="board"><div id="market"></div><div class="side"><h2>의뢰</h2><div class="jobs" id="jobs"></div><h2>최근 행동</h2><ul id="log"></ul></div><div class="supply" id="supply"></div></div></section>
 <section class="player" id="p1"></section></main>
 <div class="dock"><div id="mini"></div><div class="bar" id="bar" role="status"></div></div>
 <dialog id="rules"><h2>놀이 방법</h2><p>재료를 모아 작품을 만들고, 먼저 <b>15점</b>에 도달하면 이깁니다. 한 차례에 하나만 합니다.</p><ul>
@@ -52,7 +50,8 @@ dialog label{display:block;margin-bottom:10px}dialog input{font:inherit;width:10
 <li><b>만들기:</b> 비용을 내고 작품을 완성합니다. 완성한 작품마다 그 종류의 재료를 앞으로 <b>1개씩 덜 냅니다.</b></li>
 <li><b>찜하기:</b> 작품을 3장까지 맡아 두고 달조각을 1개 받습니다. 달조각은 어떤 재료로든 쓸 수 있습니다. <b>몰래 찜</b>은 더미 맨 위 카드를 상대에게 보이지 않고 가져옵니다.</li>
 <li><b>의뢰:</b> 필요한 종류의 작품을 먼저 갖춘 사람이 3점을 받습니다. 차례가 끝날 때 자동으로, 한 번에 하나만 완수합니다.</li>
-<li>폰 화면 아래의 숫자는 내 재료이고, 초록색 +는 할인입니다.</li>
+<li>카드 왼쪽 위 숫자는 점수, 오른쪽 위 그림은 작품 종류, 아래는 비용입니다. 비용이 흐리게 보이면 그 재료는 이미 충분한 것입니다. 왼쪽 III, II, I은 대작, 작품, 소품 더미입니다.</li>
+<li>폰 화면 아래의 숫자는 내 재료이고, 파란색 +는 할인입니다.</li>
 <li>차례가 끝날 때 재료는 달조각을 합쳐 10개까지 가질 수 있습니다.</li>
 <li>누군가 15점이 되면 두 사람의 차례 수를 맞추고 끝냅니다. 동점이면 작품을 적게 만든 쪽이 이깁니다.</li></ul><form method="dialog" class="acts"><button>닫기</button></form></dialog>
 <dialog id="join"><h2>자리 고르기</h2><p class="note">두 자리가 모두 찼습니다. 연결이 끊긴 사람의 자리에는 대신 앉을 수 있습니다.</p><div class="acts" style="justify-content:stretch"><button data-seat="0" style="flex:1"></button><button data-seat="1" style="flex:1"></button></div><p class="note" id="jm" role="alert"></p><form method="dialog" class="acts"><button>구경만 하기</button></form></dialog>
@@ -62,10 +61,8 @@ dialog label{display:block;margin-bottom:10px}dialog input{font:inherit;width:10
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),SAVE='moonlit-workshop';
 const {KINDS,SHARD}=Game,NAMES=[...KINDS,'달조각'];
 // 재료마다 색과 모양을 모두 다르게 해 색만으로 구분하지 않아도 되게 한다.
-const SHAPE=['<rect x="3" y="7" width="18" height="10" rx="5" fill="#8a5a35"/><circle cx="17" cy="12" r="4" fill="#e0b98c"/><circle cx="17" cy="12" r="1.7" fill="#8a5a35"/>','<path d="M9 2h6v5l5 11a3 3 0 0 1-3 4H7a3 3 0 0 1-3-4L9 7z" fill="#35a9bf"/><path d="M8 14h8l2 5H6z" fill="#d3f3f8"/>','<path d="M5 3h14v4H5zM5 17h14v4H5z" fill="#e2a7bd"/><path d="M7 7h10v10H7z" fill="#cf4b7b"/><path d="M7 10h10M7 13h10" stroke="#fff" stroke-width="1"/>','<path d="M2 17 6 7h12l4 10z" fill="#d9782f"/><path d="M6 7h12l1 3H5z" fill="#ffc48f"/>','<path d="M12 2c5 7 7 9 7 13a7 7 0 0 1-14 0c0-4 2-6 7-13z" fill="#5d6480" stroke="#cdd3e4" stroke-width="1.3"/>','<path d="M16 2a10 10 0 1 0 6 14A9 9 0 0 1 16 2z" fill="#ffe08a" stroke="#a87f16" stroke-width=".8"/>'];
-const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${SHAPE[k]}</svg>`;
-// 작품 번호로 배치를 바꿔 카드마다 다른 무늬를 만든다.
-const art=c=>{const n=+c.id.slice(2),big=c.tier===0,m=big?4+(n%3):c.tier===1?3+(n%2):1+(n%3);let s='';for(let i=0;i<m;i++){const z=(big?1.5:1.2)-(i%2)*.35,x=60+(i-(m-1)/2)*(big?21:24)-12*z,y=23-12*z+((i+n)%2?4:-4);s+=`<g transform="translate(${x} ${y}) scale(${z})">${SHAPE[c.kind]}</g>`}return `<svg class="art" viewBox="0 0 120 46" aria-hidden="true">${s}</svg>`};
+const SHAPE=['M4 20C2 9 9 3 21 3c1 12-6 19-15 17l5-7z','M9 2h6v7l5 9a2.6 2.6 0 0 1-2 4H6a2.6 2.6 0 0 1-2-4l5-9z','M5 2h14v4H5zM5 18h14v4H5zM8 7.5h8v2.4H8zM8 10.9h8v2.4H8zM8 14.2h8v2.4H8z','M7 6h10l5 12H2z','M12 2c5 7 7 9 7 13a7 7 0 0 1-14 0c0-4 2-6 7-13z','M15 2a10 10 0 1 0 7 14A9 9 0 0 1 15 2z'];
+const ic=k=>`<svg class="ic" style="--k:var(--k${k});--f:var(--f${k})" viewBox="0 0 24 24" aria-hidden="true"><path d="${SHAPE[k]}"/></svg>`;
 let g,full,sel=[0,0,0,0,0],card=null;
 // 서버로 열면 각자 기기에서, 파일로 열면 한 화면에서 번갈아 둔다.
 const NET=location.protocol.startsWith('http'),SOLO=location.search==='?solo',ROOM=`/api/${SOLO?'s':'g'}/moonlit/`;let net={seat:-1,seats:[],urls:[],rev:0},busy=false;
@@ -73,16 +70,16 @@ const me=()=>NET?net.seat:g.turn,mine=()=>me()===g.turn&&!busy;
 const load=()=>{try{const x=JSON.parse(localStorage.getItem(SAVE));return x?.v===Game.V?x:null}catch{return null}};
 const save=()=>{if(NET)return;try{localStorage.setItem(SAVE,JSON.stringify(full))}catch{}};
 function cardHtml(c,p,mine){if(!c)return '<div class="empty"></div>';if(c.back)return `<div class="back">몰래 찜한 ${Game.TIERS[c.tier]}</div>`;const s=Game.payment(p,c).short,live=mine&&g.phase==='play';
- return `<button class="card ${live&&!s?'can':''} ${card===c.id?'sel':''}" data-card="${c.id}" style="--c:var(--k${c.kind})" ${live?'':'disabled'} aria-label="${esc(c.name)}, ${KINDS[c.kind]} 작품, ${c.pts}점, 비용 ${c.cost.map((n,i)=>n?KINDS[i]+' '+n:'').filter(Boolean).join(' ')}"><span class="top"><span>${KINDS[c.kind]}</span><b>${c.pts||''}</b></span>${art(c)}<strong>${esc(c.name)}</strong><span class="cost">${c.cost.map((n,i)=>n?`<span class="${p.mats[i]+p.tools[i]>=n?'ok':''}">${ic(i)}${n}</span>`:'').join('')}</span></button>`}
+ return `<button class="card ${live&&!s?'can':''} ${card===c.id?'sel':''}" data-card="${c.id}" style="--c:var(--k${c.kind});--f:var(--f${c.kind})" ${live?'':'disabled'} aria-label="${esc(c.name)}, ${KINDS[c.kind]} 작품, ${c.pts}점, 비용 ${c.cost.map((n,i)=>n?KINDS[i]+' '+n:'').filter(Boolean).join(' ')}"><span class="top"><b>${c.pts||''}</b>${ic(c.kind)}</span><strong>${esc(c.name)}</strong><span class="cost">${c.cost.map((n,i)=>n?`<span class="${p.mats[i]+p.tools[i]>=n?'ok':''}" style="--c:var(--k${i});--f:var(--f${i})">${ic(i)}${n}</span>`:'').join('')}</span></button>`}
 function panel(i){const p=g.players[i],on=g.turn===i&&g.phase!=='over',ret=on&&mine()&&g.phase==='return',tot=p.mats.reduce((a,b)=>a+b,0);
  $('#p'+i).className='player'+(on?' on':'');
  $('#p'+i).innerHTML=`<div class="who"><b>${esc(p.name)}${NET&&me()===i?' (나)':''}</b><span>${Game.score(p)}<small> / ${Game.GOAL}점</small></span></div><div class="turn">${on?'지금 차례':g.phase==='over'&&g.winner===i?'승리':''}</div>
  <div class="stock"><span class="h">재료 (${tot}/${Game.LIMIT})</span><span class="h">보유</span><span class="h">할인</span>${NAMES.map((n,k)=>`${ret&&p.mats[k]?`<button data-ret="${k}">${ic(k)}${n} 반납</button>`:`<span class="nm">${ic(k)}${n}</span>`}<b>${p.mats[k]}</b><b>${k<5&&p.tools[k]?'-'+p.tools[k]:''}</b>`).join('')}</div>
  <p class="note">완성 ${p.made.length}개${p.jobs.length?`, 의뢰 ${p.jobs.length}건`:''}</p><h2 style="margin-top:12px">찜한 작품 (${p.held.length}/${Game.HOLD})</h2><div class="held">${p.held.map(c=>cardHtml(c,p,on&&mine())).join('')||'<p class="note">없음</p>'}</div>`}
 function draw(){const p=g.players[me()<0?g.turn:me()],play=g.phase==='play'&&mine();panel(0);panel(1);
- $('#supply').innerHTML=NAMES.map((n,k)=>`<button class="mat ${''} ${sel[k]?'sel':''}" data-mat="${k}" ${play&&k<5&&g.supply[k]?'':'disabled'}>${ic(k)}${n}<b>${g.supply[k]}</b><em>${sel[k]?`${sel[k]}개 선택`:k===5?'만능':''}</em></button>`).join('');
- $('#jobs').innerHTML=g.jobs.map(j=>`<span>${j.text}<b>${j.pts}점</b></span>`).join('')||'<span>모두 완수했습니다</span>';
- $('#market').innerHTML=g.rows.map((r,i)=>`<div class="tier"><h2>${Game.TIERS[i]} (남은 카드 ${g.left[i]}장)</h2><button data-deck="${i}" class="${card==='deck'+i?'sel':''}" ${play&&g.left[i]&&p.held.length<Game.HOLD?'':'disabled'}>몰래 찜</button></div><div class="row">${r.map(c=>cardHtml(c,p,mine())).join('')}</div>`).join('');
+ $('#supply').innerHTML=NAMES.map((n,k)=>`<button class="mat ${sel[k]?'sel':''} ${g.supply[k]?'':'zero'}" data-mat="${k}" ${play&&k<5&&g.supply[k]?'':'disabled'}>${ic(k)}<b>${g.supply[k]}</b><span>${sel[k]?`${sel[k]}개 선택`:n}</span></button>`).join('');
+ $('#jobs').innerHTML=[0,1,2].map(i=>{const j=g.jobs[i];return j?`<span role="img" aria-label="의뢰: ${j.text} 작품, ${j.pts}점"><b>${j.pts}</b>${j.need.map((n,k)=>n?`<i>${ic(k)}${n}</i>`:'').join('')}</span>`:'<span class="gone">완수됨</span>'}).join('');
+ $('#market').innerHTML=g.rows.map((r,i)=>`<div class="row"><button data-deck="${i}" class="pile t${i} ${card==='deck'+i?'sel':''} ${g.left[i]?'':'out'}" aria-label="${Game.TIERS[i]} 더미, 남은 카드 ${g.left[i]}장, 몰래 찜" ${play&&g.left[i]&&p.held.length<Game.HOLD?'':'disabled'}><i>${['III','II','I'][i]}</i><small>${Game.TIERS[i]}</small><small>${g.left[i]}장</small><u>몰래 찜</u></button>${r.map(c=>cardHtml(c,p,mine())).join('')}</div>`).join('');
  {const w=me()<0?g.turn:me(),q=g.players[w],r=g.phase==='return'&&mine();$('#mini').innerHTML=`<span aria-label="점수">${Game.score(q)}점 : ${Game.score(g.players[1-w])}점</span>`+q.mats.map((n,k)=>`<${r&&n?`button data-ret="${k}" aria-label="${NAMES[k]} 반납"`:`span aria-label="${NAMES[k]}"`}>${ic(k)}${n}${k<5&&q.tools[k]?`<small>+${q.tools[k]}</small>`:''}</${r&&n?'button':'span'}>`).join('')}
  $('#log').innerHTML=g.log.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>아직 없습니다</li>';bar()}
 function bar(msg){const p=g.players[g.turn],b=$('#bar');

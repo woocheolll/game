@@ -1,23 +1,28 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>게임방</title>
+<link rel="stylesheet" href="theme.css">
 <style>
-:root{color-scheme:light dark;--bg:#fff;--soft:#eef2f6;--ink:#17212c;--mute:#566473;--line:#cdd6df;--go:#1d5fa8;--goink:#fff;--bad:#b3261e}
-@media(prefers-color-scheme:dark){:root{--bg:#161d25;--soft:#212b36;--ink:#eef2f6;--mute:#a8b5c2;--line:#3a4755;--go:#8fc1f5;--goink:#10202f;--bad:#ff9d94}}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
-main{max-width:620px;margin:auto;padding:36px 20px 48px}h1{font-size:30px;margin:0 0 28px}h2{font-size:18px;margin:36px 0 12px}
-label{display:block;font-weight:700;margin-bottom:8px}.f{display:flex;gap:8px}
-input,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--bg)}input{flex:1;min-width:0;font-size:18px}
-button{cursor:pointer}:focus-visible{outline:3px solid var(--go);outline-offset:2px}
-.msg{min-height:24px;margin:6px 0 0;color:var(--mute);font-size:14px}.msg.bad{color:var(--bad)}
-.game{background:var(--soft);border-radius:12px;padding:18px;margin-bottom:12px}
-.game b{font-size:19px;display:block}.game small{display:block;font-size:14px;color:var(--mute)}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.pick button{font-weight:700;padding:11px 8px}.pick button:first-child{background:var(--go);color:var(--goink);border-color:var(--go)}
-.addr{color:var(--mute);font-size:14px;margin-top:32px}.addr b{color:var(--ink);font-size:16px;user-select:all}
+/* 바탕이 모래색이 되도록 밝은 왼쪽을 곱하기로 눌러 준다. */
+body::before{background:linear-gradient(100deg,#E6DCCE 25%,#fff 75%),url(img/table.jpg) right center/cover;background-blend-mode:multiply}
+main{width:min(600px,46vw);margin:5vh 0 5vh max(3vw,calc(50vw - 780px))}
+/* 스프링 수첩 */
+.note{position:relative;background:var(--cream);border-radius:6px 6px 10px 10px;padding:52px 34px 26px;box-shadow:0 1px 0 #fff8 inset,2px 3px 0 #e2d6c3,4px 6px 0 #d0c2ac,10px 18px 34px #2232414d}
+.note::before{content:"";position:absolute;left:14px;right:14px;top:-11px;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='34'%3E%3Ccircle cx='13' cy='25' r='4.500' fill='%23b9a78c'/%3E%3Cpath d='M13 25V7a4 4 0 0 0-7 0v5' fill='none' stroke='%23223241' stroke-width='2.600' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x;background-size:26px 34px;background-repeat:round no-repeat}
+.brand{display:flex;align-items:center;gap:18px;margin-bottom:24px}.logo{width:92px;height:92px;flex:none;display:grid;grid-template-columns:1fr 1fr;border-radius:22px;overflow:hidden;box-shadow:0 3px 9px #2232414d}.logo img{width:100%;height:100%;display:block}
+.brand h1{font-size:38px;line-height:1.15;letter-spacing:-.02em}.brand p{margin:3px 0 0;color:var(--mute)}
+label{display:block;font-weight:700;margin-bottom:6px;font-size:14px}.f{display:flex;gap:8px}
+input{font:inherit;font-size:17px;font-weight:600;color:inherit;flex:1;min-width:0;border:0;border-bottom:2px solid var(--navy);background:none;padding:7px 2px;border-radius:0}input::placeholder{color:#6d7680;font-weight:400}input:focus{outline:0;border-bottom-color:var(--blue);box-shadow:0 2px 0 var(--blue)}
+.msg{min-height:20px;margin:5px 0 12px;color:var(--mute);font-size:13px}.msg.bad{color:#9c2f22;font-weight:700}
+.game{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}.game>img{width:62px;height:62px;border-radius:14px;flex:none;box-shadow:0 1px 4px #22324140}
+.game .t{flex:1;min-width:0}.game b{font-size:17px;display:block}.game small{display:block;font-size:13px;line-height:1.4;color:var(--mute)}.game small.st{color:var(--ink);font-weight:700}
+.pick{display:grid;grid-template-columns:104px 104px;gap:6px}.pick button{font-weight:700;font-size:14px;padding:10px 4px;background:var(--sky)}.pick button:first-child{background:var(--navy);color:var(--cream)}
+.addr{border-top:1px solid var(--line);font-size:13px;margin:0;padding-top:14px;color:var(--mute)}.addr b{color:var(--ink);font-size:15px;user-select:all;display:inline-block}
+@media(max-width:1180px){.game{flex-wrap:wrap}.pick{flex-basis:100%;grid-template-columns:1fr 1fr}}
+@media(max-width:900px){body::before{background:var(--sand) url(img/table-m.jpg) top/100% auto no-repeat;background-blend-mode:normal}main{width:auto;max-width:640px;margin:0 auto;padding:56vw 12px 28px}.note{padding:44px 20px 20px}.brand{gap:14px;margin-bottom:18px}.logo{width:72px;height:72px;border-radius:18px}.brand h1{font-size:30px}.game>img{width:56px;height:56px}}
 </style></head><body><main>
-<h1>게임방</h1>
+<div class="note"><div class="brand"><div class="logo" id="logo" aria-hidden="true"></div><div><h1>게임방</h1><p>둘이서 하는 보드게임</p></div></div>
 <form id="nf"><label for="name">닉네임</label><div class="f"><input id="name" maxlength="10" autocomplete="off" placeholder="10자까지"><button>저장</button></div><p class="msg" id="msg" role="status"></p></form>
-<h2>게임 고르기</h2><div id="games"></div><p class="addr" id="addr"></p>
+<div id="games"></div><p class="addr" id="addr"></p></div>
 </main><script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),TK='gameroom-token';
 let saved=null,first=true,last='';const token=()=>localStorage.getItem(TK);
@@ -27,10 +32,10 @@ const why=e=>e instanceof TypeError?'서버와 연결이 끊겼습니다.':e.mes
 async function store(){const r=await api('name',{name:$('#name').value});localStorage.setItem(TK,r.token);saved=r.name;$('#name').value=r.name}
 $('#nf').onsubmit=async e=>{e.preventDefault();try{await store();say('저장했습니다. 이제 게임을 고르세요.')}catch(x){say(why(x),true);$('#name').focus()}};
 $('#games').onclick=async e=>{const b=e.target.closest('[data-id]');if(!b)return;try{if($('#name').value.trim()!==saved||!saved)await store();location.href=`/g/${b.dataset.id}/${b.dataset.solo?'?solo':''}`}catch(x){say(why(x),true);$('#name').focus()}};
-function state(g){const s=g.seats.filter(x=>x.taken);if(g.mine)return ['친구와 하던 게임이 있습니다','친구랑 이어하기'];if(!s.length)return ['기다리는 사람이 없습니다','친구랑 하기'];if(s.length===1)return [`${s[0].name} 님이 친구를 기다리는 중`,`${s[0].name} 님과 하기`];return [`${s.map(x=>x.name).join(', ')} 님이 하는 중`,'구경하기']}
+function state(g){const s=g.seats.filter(x=>x.taken);if(g.mine)return ['하던 판이 있습니다','이어하기'];if(!s.length)return ['','친구랑 하기'];if(s.length===1)return [`${s[0].name} 님이 친구를 기다리는 중`,`${s[0].name} 님과 하기`];return [`${s.map(x=>x.name).join(', ')} 님이 하는 중`,'구경하기']}
 async function load(){try{const h=await api('home');if(first){first=false;saved=h.name;$('#name').value=h.name??'';if(!h.name)$('#name').focus()}
- const html=h.games.map(g=>{const [t,a]=state(g);return `<div class="game"><b>${esc(g.title)}</b><small>${esc(g.desc)}</small><small>${esc(t)}</small><div class="pick"><button data-id="${g.id}">${esc(a)}</button>${g.solo?`<button data-id="${g.id}" data-solo="1">컴퓨터랑 ${g.solo==='resume'?'이어하기':'하기'}</button>`:''}</div></div>`}).join('');
- if(html!==last){last=html;const {id:f,solo:o}=document.activeElement?.dataset??{};$('#games').innerHTML=html;if(f)$(`[data-id="${f}"]${o?'[data-solo]':':not([data-solo])'}`)?.focus()}
+ const html=h.games.map(g=>{const [t,a]=state(g);return `<div class="game"><img src="img/${g.id}.jpg" alt=""><div class="t"><b>${esc(g.title)}</b><small>${esc(g.desc)}</small>${t?`<small class="st">${esc(t)}</small>`:''}</div><div class="pick"><button data-id="${g.id}">${esc(a)}</button>${g.solo?`<button data-id="${g.id}" data-solo="1">${g.solo==='resume'?'컴퓨터 이어하기':'컴퓨터랑'}</button>`:''}</div></div>`}).join('');
+ if(html!==last){last=html;$('#logo').innerHTML=h.games.slice(0,4).map(g=>`<img src="img/${g.id}.jpg" alt="">`).join('');const {id:f,solo:o}=document.activeElement?.dataset??{};$('#games').innerHTML=html;if(f)$(`[data-id="${f}"]${o?'[data-solo]':':not([data-solo])'}`)?.focus()}
  $('#addr').innerHTML=h.urls.length?`같은 와이파이의 다른 기기는 이 주소로 들어오세요: <b>http://${esc(h.urls[0])}</b>`:'와이파이에 연결되어 있지 않습니다.'}catch(e){$('#addr').textContent=why(e)}}
 load();setInterval(load,3000);addEventListener('pageshow',e=>{if(e.persisted)load()});
 </script></body></html>
