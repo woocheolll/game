@@ -1,6 +1,8 @@
 // 안개 미로 규칙. 6x6 미로의 벽은 서버만 알고, 부딪힌 벽은 잠깐만 보인다.
 (function (root) {
-  const N = 6, WALLS = 20, GOAL = 5, DIE = [1, 2, 2, 3, 3, 4], START = [30, 5];
+  // 난이도. 24개면 길이 거의 한 갈래뿐이다.
+  const LEVELS = [{ name: '하', walls: 12 }, { name: '중', walls: 20 }, { name: '상', walls: 24 }];
+  const N = 6, GOAL = 5, DIE = [1, 2, 2, 3, 3, 4], START = [30, 5];
   const meta = { title: '안개 미로', desc: '안 보이는 벽을 외워 문양 모으기', limit: 45 };
   const near = (p) => [p % N ? p - 1 : -1, p % N < N - 1 ? p + 1 : -1, p - N, p + N].filter((q) => q >= 0 && q < N * N);
   const edge = (a, b) => `${Math.min(a, b)}-${Math.max(a, b)}`;
@@ -9,10 +11,10 @@
   const SIGNS = Array.from({ length: N * N }, (_, p) => p).filter((p) => !CORNERS.some((c) => c === p || near(c).includes(p)));
   const shuffle = (a, rnd) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-  /** 벽 20개. 어느 칸에서든 모든 칸으로 갈 수 있게, 길을 끊는 벽은 세우지 않는다. */
-  function build(rnd) {
+  /** 벽 세우기. 어느 칸에서든 모든 칸으로 갈 수 있게, 길을 끊는 벽은 세우지 않는다. */
+  function build(rnd, count) {
     const all = Array.from({ length: N * N }, (_, p) => near(p).filter((q) => q > p).map((q) => edge(p, q))).flat(), walls = new Set();
-    for (const e of shuffle(all, rnd)) { if (walls.size === WALLS) break; walls.add(e); if (!whole(walls)) walls.delete(e); }
+    for (const e of shuffle(all, rnd)) { if (walls.size === count) break; walls.add(e); if (!whole(walls)) walls.delete(e); }
     return [...walls];
   }
   function whole(walls) {
@@ -21,12 +23,17 @@
     return seen.size === N * N;
   }
 
-  function newGame(names = ['1번', '2번'], rnd = Math.random, first = 0) {
-    const bag = shuffle([...SIGNS], rnd);
-    return {
-      v: 1, phase: 'roll', turn: first, first, die: 0, left: 0, target: bag.pop(), bag, walls: build(rnd), path: [], bump: null, seen: [], log: [], winner: null,
+  // 난이도를 고르면 시작한다. settled면(자리 바꾸기) 직전 판 prev의 난이도를 그대로 쓴다.
+  function newGame(names = ['1번', '2번'], rnd = Math.random, first = 0, settled = false, prev = null) {
+    const g = {
+      v: 1, phase: 'pick', level: prev?.level ?? 1, turn: first, first, die: 0, left: 0, target: null, bag: [], walls: [], path: [], bump: null, seen: [], log: [], winner: null,
       players: names.map((name, i) => ({ name, pos: START[i], got: [] })),
     };
+    if (settled) begin(g, g.level, rnd); return g;
+  }
+  function begin(g, level, rnd) {
+    g.level = level; g.walls = build(rnd, LEVELS[level].walls); g.bag = shuffle([...SIGNS], rnd); g.target = g.bag.pop();
+    g.turn = g.first; g.phase = 'roll'; g.log = [`난이도 ${LEVELS[level].name}: 벽 ${LEVELS[level].walls}개`];
   }
   /** 멈출 수 없는 칸: 상대가 있는 칸과 상대의 출발 칸. 지나가는 것은 된다. */
   const closed = (g, seat, p) => p === g.players[1 - seat].pos || p === START[1 - seat];
@@ -41,6 +48,10 @@
     const learn = (e, wall) => { g.seen = g.seen.filter((x) => x.e !== e); g.seen.push({ e, wall }); };
     const win = (i) => { if (g.players[i].got.length < GOAL) return false; g.phase = 'over'; g.winner = i; g.left = 0; return true; };
 
+    if (g.phase === 'pick') {
+      need(a.type === 'timeout' || (a.type === 'level' && [0, 1, 2].includes(a.level)), '난이도를 먼저 고르세요');
+      begin(g, a.type === 'timeout' ? g.level : a.level, rnd); return g;
+    }
     if (a.type === 'timeout') {
       say(`${p.name}: 시간 초과`);
       while (closed(g, seat, p.pos) && g.path.length > 1) { g.path.pop(); p.pos = g.path.at(-1); }
@@ -76,6 +87,7 @@
     if (memory) v.seen = seen;
     return v;
   }
-  const api = { meta, N, WALLS, GOAL, DIE, START, SIGNS, near, edge, whole, closed, newGame, act, view };
+  const lap = (g) => g.phase === 'pick';
+  const api = { meta, N, LEVELS, GOAL, DIE, START, SIGNS, near, edge, whole, closed, newGame, act, view, lap };
   if (typeof module !== 'undefined') module.exports = api; else root.Game = api;
 })(globalThis);

@@ -46,7 +46,7 @@ const dk=n=>n===END||n===0?'dz':'d'+Game.deckOf(n),face=n=>`<span>${n}</span><sp
 function loadMemo(){try{const x=JSON.parse(localStorage.getItem(MEMO));memo=new Set(x?.id===g.id?x.m:[])}catch{memo=new Set()}}
 const saveMemo=()=>{try{localStorage.setItem(MEMO,JSON.stringify({id:g.id,m:[...memo]}))}catch{}};
 function draw(msg){const over=g.phase==='over',pk=g.phase==='pick',my=mine(),R=g.first,hid=g.trail.filter(t=>!t.up).length;
- $('#who').innerHTML=[R,1-R].map(i=>`<div class="${!over&&g.turn===i?'on':''}"><b>${esc(g.players[i].name)}${me()===i?' (나)':''}</b><small>${pk?i===R?'역할 고르는 중':'기다리는 중':`${i===R?'도망자':'수사관'}, 카드 ${g.players[i].count}장`}</small></div>`).join('');
+ $('#who').innerHTML=[R,1-R].map(i=>`<div class="${!over&&g.turn===i?'on':''}"><b>${esc(g.players[i].name)}${me()===i?' (나)':''}</b><small>${pk?i===g.turn?'역할 고르는 중':'기다리는 중':`${i===R?'도망자':'수사관'}, 카드 ${g.players[i].count}장`}</small></div>`).join('');
  $('#info').textContent=g.trail.length>1?`은신처 ${g.trail.length-1}곳 중 ${hid}곳 숨음`:'0번에서 출발';
  $('#trail').innerHTML=g.trail.map((t,i)=>{const known=t.n!=null,found=t.up&&i&&t.n!==END;
   return `<div class="stop ${found?'found':''} ${i&&i===g.trail.length-1?'new':''}"><div class="card ${known?dk(t.n):'back'}" role="img" aria-label="${i?i+'번째 은신처':'출발'} ${known?t.n:'숨음'}">${known?`<span>${t.n}</span>`:'?'}</div>${t.s?`<div class="sp" aria-label="도약 카드 ${t.s}장">${known?t.sprint.map(n=>`<i class="${dk(n)}">${n}</i>`).join(''):'<i class="q">?</i>'.repeat(t.s)}</div>`:''}<small>${!i?'출발':t.n===END?'탈출구':t.up?'찾음':'숨음'}</small></div>`}).join('');

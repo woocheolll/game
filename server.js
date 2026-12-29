@@ -1,9 +1,9 @@
 // 게임방 서버. games/<이름>/ 폴더 하나가 게임 하나다.
-// engine.js는 meta, newGame(names, rnd, first, settled), act(state, action)을 내보내고
+// engine.js는 meta, newGame(names, rnd, first, settled, prev), act(state, action)을 내보내고
 // bot.cjs가 있으면 컴퓨터 대전이 열린다. (보이는 상태, 자리)를 받아 행동 하나를 돌려준다.
 // 숨길 정보가 있으면 view(state, seat, memory)(컴퓨터에게 줄 때만 memory가 참), 차례가 따로 없는 단계가 있으면 canAct(state, seat)와 anytime을 더한다.
 // 차례마다 meta.limit초가 지나면 서버가 act(state, { type: 'timeout' })을 부른다. 차례 도중 시간을 새로 줄 때는 lap(state) 값이 바뀌게 한다.
-// 시작할 때 역할을 고르는 게임은 phase 'pick'으로 시작한다. settled가 참이면 고르지 않고 first대로 시작한다.
+// 시작할 때 역할이나 난이도를 고르는 게임은 phase 'pick'으로 시작한다. settled가 참이면 고르지 않고 first대로 시작한다. prev는 직전 판이다.
 // 상태에는 players[].name, turn, first, phase('over'면 끝)가 있어야 한다.
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), os = require('node:os');
 const { randomUUID } = require('node:crypto'), { spawn } = require('node:child_process');
@@ -89,7 +89,11 @@ function wake(r) {
 }
 
 // 순서를 정해 새 판을 연다.
-function restart(r, first, settled) { r.g = r.engine.newGame(r.seats.map(nameOf), Math.random, first, settled); r.key = undefined; r.ask = null; commit(r); }
+function restart(r, first, settled) {
+  r.g = r.engine.newGame(r.seats.map(nameOf), Math.random, first, settled, r.g);
+  if (r.solo && r.g.phase === 'pick') r.g.turn = 1 - r.seats.indexOf(BOT); // 컴퓨터 대전에서는 늘 사람이 고른다.
+  r.key = undefined; r.ask = null; commit(r);
+}
 
 // 친구 대전은 모두 비우고, 컴퓨터 대전은 누른 사람 것만 지운다. 보던 화면은 빈자리를 받고 첫 화면으로 돌아간다.
 function reset(token) {
@@ -140,13 +144,13 @@ function post(p, b, req) {
   if (m[3] === 'leave' && r.solo) { r.gone = true; solos.delete(`${r.id}-${b.token}`); fs.rmSync(path.join(DATA, r.file), { force: true }); for (const x of r.streams) x.res.end(); return { ok: true }; }
   if (m[3] === 'leave') { r.seats[seat] = null; r.ask = null; commit(r); return { ok: true }; }
   if (m[3] === 'new') {
-    // 진 사람이 먼저 한다. 비겼거나 끝나지 않은 판이면 번갈아 한다. 컴퓨터 대전에서 역할은 늘 사람이 고른다.
-    const next = engine.newGame(), w = r.g.phase === 'over' && typeof r.g.winner === 'number' ? 1 - r.g.winner : 1 - r.g.first;
-    restart(r, r.solo && next.phase === 'pick' ? seat : w); return { ok: true };
+    // 진 사람이 먼저 한다. 비겼거나 끝나지 않은 판이면 번갈아 한다.
+    const w = r.g.phase === 'over' && typeof r.g.winner === 'number' ? 1 - r.g.winner : 1 - r.g.first;
+    restart(r, w); return { ok: true };
   }
   if (m[3] === 'swap') {
     // 상대가 앉아 있으면 둘 다 원할 때만 바꾼다.
-    if (r.g.phase === 'pick') fail(409, '역할을 고른 뒤에 바꿀 수 있습니다');
+    if (r.g.phase === 'pick') fail(409, '먼저 고른 뒤에 바꿀 수 있습니다');
     if (r.solo || !r.seats[1 - seat] || r.ask === 1 - seat) restart(r, 1 - r.g.first, true); else { r.ask = seat; push(r); }
     return { ok: true };
   }

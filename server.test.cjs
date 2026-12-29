@@ -61,3 +61,11 @@ test('초기화: 비밀번호가 맞아야 하고, 친구 대전과 내 컴퓨�
   assert.deepEqual([A.name, A.mine, A.solo], ['하나', false, 'new']); assert.deepEqual([B.name, B.mine, B.solo], ['두리', false, 'resume']);
   assert.equal((await s.post('g/omok/join', { token: b })).seat, 0);
 });
+test('안개 미로: 컴퓨터 대전은 사람이 난이도를 고르고, 먼저 할 차례와 난이도는 따로 지켜진다', async (t) => {
+  const s = await boot(t, 4786, 600), a = await s.join('s/maze', '하나'), w = await s.watch('s/maze', a), now = () => w.all.at(-1);
+  const level = (n) => s.post('s/maze/act', { token: a, rev: now().rev, action: { type: 'level', level: n } });
+  assert.equal(now().g.phase, 'pick'); await level(2); await until(() => now().g.phase === 'roll'); assert.equal(now().g.level, 2); assert.equal(now().g.turn, 0); assert.ok(!('walls' in now().g));
+  await s.post('s/maze/new', { token: a }); await until(() => now().g.phase === 'pick'); assert.deepEqual([now().g.turn, now().g.first, now().g.level], [0, 1, 2]);
+  const n = w.all.length; await level(0); await until(() => w.all.length > n + 1); assert.equal(w.all[n].g.turn, 1, '진행은 컴퓨터 먼저'); assert.equal(w.all[n].g.level, 0);
+  await s.post('s/maze/swap', { token: a }); await until(() => now().g.first === 0); assert.equal(now().g.phase, 'roll'); assert.equal(now().g.level, 0);
+});
