@@ -1,6 +1,6 @@
 // 달빛 공방 규칙. 화면과 분리되어 있어 브라우저와 Node에서 모두 쓴다.
 (function (root) {
-  const meta = { title: '달빛 공방', desc: '재료를 모아 먼저 15점 내기' };
+  const meta = { title: '달빛 공방', desc: '재료를 모아 먼저 15점 내기', limit: 60 };
   const KINDS = ['나무', '유리', '실', '구리', '먹'], TIERS = ['대작', '작품', '소품'];
   const GOAL = 15, LIMIT = 10, HOLD = 3, SHARD = 5, OPEN = 4, V = 2;
   // [점수, 비용]. 비용의 키는 작품 종류로부터의 거리(0~4)라서 다섯 종류가 똑같은 조건을 갖는다.
@@ -75,6 +75,12 @@
   /** 원본을 바꾸지 않고 새 상태를 돌려준다. 규칙에 어긋나면 예외. */
   function act(state, a) {
     const g = copy(state), p = g.players[g.turn], need = (ok, why) => { if (!ok) throw new Error(why); };
+    if (a.type === 'timeout') {
+      need(g.phase !== 'over', '끝난 판입니다'); g.log.unshift(`${p.name}: 시간 초과`); g.log.length = Math.min(g.log.length, 30);
+      // 반납하던 중이면 많이 가진 재료부터 돌려놓는다. 달조각은 마지막이다.
+      while (sum(p.mats) > LIMIT) { const m = p.mats.slice(0, SHARD), k = m.some(Boolean) ? m.indexOf(Math.max(...m)) : SHARD; p.mats[k]--; g.supply[k]++; }
+      endTurn(g); return g;
+    }
     if (a.type === 'return') {
       need(g.phase === 'return' && Number.isInteger(a.kind) && p.mats[a.kind] > 0, '돌려놓을 수 없습니다');
       p.mats[a.kind]--; g.supply[a.kind]++; endTurn(g); return g;

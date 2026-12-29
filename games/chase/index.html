@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>도망자와 수사관</title>
+<link rel="stylesheet" href="../../theme.css">
+<style>
+main{max-width:900px;margin:auto;padding:0 12px 130px}header{padding:10px 4px}
+.zone{background:var(--panel);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shade)}
+h2{font-size:15px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}h2 small{color:var(--mute);font-weight:400;font-size:14px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.who div{background:var(--panel);border-radius:10px;padding:8px 12px;min-width:0;box-shadow:var(--shade)}.who div.on{box-shadow:0 0 0 3px var(--navy)}.who b,.who small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who small{font-size:13px;color:var(--mute)}
+/* 카드 색은 어느 더미에서 나왔는지를 나타낸다. */
+.d-1{--c:#fffaf0;--f:var(--navy)}.d0{--c:var(--sky);--f:var(--navy)}.d1{--c:var(--blue);--f:#fff}.d2{--c:var(--navy);--f:var(--cream)}.dz{--c:var(--clay);--f:#fff}
+.card{width:54px;height:74px;padding:6px 7px;border-radius:8px;background:var(--c);color:var(--f);box-shadow:inset 0 0 0 1px #22324159;font-size:23px;font-weight:800;line-height:1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left}
+.ft{display:flex;align-self:flex-end;gap:1px}.ft svg{width:12px;height:18px;fill:currentColor}
+.row{display:flex;flex-wrap:wrap;gap:12px 8px;align-items:flex-start}
+.stop{width:54px;text-align:center}.stop>small{display:block;font-size:12px;line-height:1.3;margin-top:4px;color:var(--mute)}.stop.found>small{color:var(--ink);font-weight:700}
+.back{background:var(--raise);color:var(--navy);align-items:center;justify-content:center;font-size:25px}.stop.new .card{outline:3px solid var(--blue);outline-offset:2px}
+.sp{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;justify-content:center}.sp i{font-style:normal;font-size:12px;font-weight:700;line-height:20px;min-width:24px;padding:0 4px;border-radius:5px;background:var(--c);color:var(--f);box-shadow:inset 0 0 0 1px #22324159}.sp i.q{background:var(--raise);color:var(--navy)}
+.mid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.pile{display:flex;align-items:center;justify-content:center;gap:9px;font-weight:700;padding:10px 6px;background:var(--panel);box-shadow:var(--shade)}.pile:not(:disabled){box-shadow:0 0 0 3px var(--navy)}.pile:disabled{opacity:.8}.pile i{width:16px;height:22px;border-radius:4px;background:var(--c);box-shadow:inset 0 0 0 1px #22324159;flex:none}.pile small{font-weight:400;color:var(--mute)}
+#hand .card{position:relative}#hand .cell{width:54px;text-align:center}#hand .cell small{display:block;font-size:12px;font-weight:700;min-height:17px;margin-top:4px}#hand .pick .card{outline:3px solid var(--navy);outline-offset:2px}#hand .run .card{outline:3px dashed var(--navy);outline-offset:2px}
+/* 수사 노트 */
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.grid button{padding:0;height:42px;font-size:17px;font-weight:700;background:#fffaf0;box-shadow:inset 0 0 0 1px var(--line);position:relative;overflow:hidden}
+.grid .x{color:#22324180}.grid .x::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 47.5%,#22324199 47.5% 52.5%,transparent 52.5%)}
+.grid .mine{background:var(--raise)}.grid .hit{background:var(--blue);color:#fff;opacity:1}.grid .sel{background:var(--navy);color:var(--cream)}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:13px;color:var(--mute)}.key i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;box-shadow:inset 0 0 0 1px #22324159}
+.tabs{display:flex;gap:4px;font-weight:400}.tabs button{padding:6px 10px;font-size:13px;font-weight:600}.tabs .on{background:var(--navy);color:var(--cream)}
+#log{list-style:none;padding:0;margin:0 6px;font-size:14px}
+#bar{position:fixed;inset:auto 0 0;background:var(--panel);box-shadow:0 -4px 18px #22324126;padding:12px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;min-height:70px;font-size:16px}
+.go{padding:10px 20px}#bar button:disabled{opacity:.45}.net{margin:0 4px 10px;font-size:14px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(14,1fr)}}
+@media(max-width:480px){.zone{padding:12px}.row{gap:10px 6px}.card,.stop,#hand .cell{width:47px}.card{height:66px;font-size:20px;padding:5px 6px}.pile{gap:6px;font-size:14px;flex-wrap:wrap}h1{font-size:16px}header button{padding:6px 5px}}
+</style></head><body><main>
+<header><h1>도망자와 수사관</h1><button id="home">게임 목록</button><button id="seat" hidden></button><button id="help">규칙</button><button id="new" hidden>새 판</button></header>
+<p class="net" id="net" hidden></p><div class="who" id="who"></div><section class="zone"><h2><span>도주로</span><small id="info"></small></h2><div class="row" id="trail"></div></section>
+<div class="mid" id="mid"></div><section class="zone" id="own"></section><ul id="log"></ul></main>
+<div id="bar" role="status"></div>
+<dialog id="rules"><h2>도망자와 수사관 규칙</h2><p>도망자는 0번에서 출발해 <b>42번</b>까지 달아나고, 수사관은 숨은 은신처를 <b>모두</b> 찾아내면 이깁니다. 역할은 진 사람이 고르고, 컴퓨터와 할 때는 늘 내가 고릅니다.</p>
+<h2>도망자</h2><ul><li>1, 2, 3, 42번과 4~14 더미 3장, 15~28 더미 2장을 들고 시작합니다.</li><li>첫 차례에는 뽑지 않고 은신처를 <b>1장이나 2장</b> 놓습니다.</li><li>그다음부터는 원하는 더미에서 1장을 뽑고, 은신처 1장을 놓거나 가장 낮은 더미에서 1장을 더 뽑습니다.</li><li>은신처는 앞 숫자보다 <b>최대 3</b> 크게 놓습니다. 다른 카드를 <b>도약 카드</b>로 함께 내면 발자국 수만큼 더 갈 수 있습니다. 홀수는 1개, 짝수는 2개입니다.</li><li>필요 없는 도약 카드를 속임수로 내도 됩니다. 수사관에게는 장수만 보입니다.</li></ul>
+<h2>수사관</h2><ul><li>첫 차례에는 2장, 그다음부터는 1장을 원하는 더미에서 뽑습니다. 카드는 숫자마다 한 장뿐이라, 뽑은 숫자는 은신처가 아닙니다.</li><li>그다음 숫자를 하나 이상 골라 수사합니다. 여러 개를 고르면 <b>모두 맞아야</b> 열립니다.</li><li>은신처를 찾으면 함께 낸 도약 카드도 공개됩니다. 도약 카드의 숫자를 말하면 틀린 것입니다.</li></ul>
+<h2>마지막 추적</h2><ul><li>42번이 놓였을 때 29보다 높은 은신처가 공개되어 있으면 도망자가 바로 이깁니다.</li><li>아니면 수사관이 계속 수사합니다. 남은 은신처를 모두 찾으면 수사관이, 한 번이라도 틀리면 도망자가 이깁니다.</li><li><b>시간:</b> 한 차례는 90초입니다. 시간이 지나면 차례가 넘어갑니다. 마지막 추적에서는 맞힐 때마다 90초를 새로 받고, 시간이 지나면 실패입니다.</li></ul><form method="dialog" class="acts"><button>닫기</button></form></dialog>
+<dialog id="join"><h2>자리 고르기</h2><p>두 자리가 모두 찼습니다. 연결이 끊긴 사람의 자리에는 대신 앉을 수 있습니다.</p><div class="acts"><button data-seat="0" style="flex:1"></button><button data-seat="1" style="flex:1"></button></div><p id="jm" role="alert"></p><form method="dialog" class="acts"><button>구경만 하기</button></form></dialog>
+<script src="engine.js"></script><script src="../../room.js"></script><script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),SOLO=location.search==='?solo',ROOM=`/api/${SOLO?'s':'g'}/chase/`,token=()=>localStorage.getItem('gameroom-token'),MEMO='chase-memo'+(SOLO?'-solo':'');
+const {END,HIGH,feet}=Game;let g,net={seat:-1,seats:[],urls:[],rev:0},busy=false,off=false,es,asked=false,hide=null,sprint=[],sel=[],memo=new Set(),memoMode=false;
+const me=()=>net.seat,run=()=>me()===g.first,mine=()=>me()>=0&&!busy&&!off&&g.phase!=='over'&&g.turn===me(),hunting=()=>mine()&&(g.phase==='guess'||g.phase==='hunt'),placing=()=>mine()&&run()&&(g.phase==='place'||g.phase==='start');
+const FOOT='<svg viewBox="0 0 12 18" aria-hidden="true"><path d="M6 0c3 0 4.500 2 4.500 5 0 2.500-1 4-1.300 6H3C2.500 9 1.500 7.500 1.500 5 1.500 2 3 0 6 0zM3.200 12.500h5.800c0 3-.700 5.500-2.900 5.500s-2.900-2.500-2.900-5.500z"/></svg>';
+const dk=n=>n===END||n===0?'dz':'d'+Game.deckOf(n),face=n=>`<span>${n}</span><span class="ft">${FOOT.repeat(feet(n))}</span>`;
+function loadMemo(){try{const x=JSON.parse(localStorage.getItem(MEMO));memo=new Set(x?.id===g.id?x.m:[])}catch{memo=new Set()}}
+const saveMemo=()=>{try{localStorage.setItem(MEMO,JSON.stringify({id:g.id,m:[...memo]}))}catch{}};
+function draw(msg){const over=g.phase==='over',pk=g.phase==='pick',my=mine(),R=g.first,hid=g.trail.filter(t=>!t.up).length;
+ $('#who').innerHTML=[R,1-R].map(i=>`<div class="${!over&&g.turn===i?'on':''}"><b>${esc(g.players[i].name)}${me()===i?' (나)':''}</b><small>${pk?i===R?'역할 고르는 중':'기다리는 중':`${i===R?'도망자':'수사관'}, 카드 ${g.players[i].count}장`}</small></div>`).join('');
+ $('#info').textContent=g.trail.length>1?`은신처 ${g.trail.length-1}곳 중 ${hid}곳 숨음`:'0번에서 출발';
+ $('#trail').innerHTML=g.trail.map((t,i)=>{const known=t.n!=null,found=t.up&&i&&t.n!==END;
+  return `<div class="stop ${found?'found':''} ${i&&i===g.trail.length-1?'new':''}"><div class="card ${known?dk(t.n):'back'}" role="img" aria-label="${i?i+'번째 은신처':'출발'} ${known?t.n:'숨음'}">${known?`<span>${t.n}</span>`:'?'}</div>${t.s?`<div class="sp" aria-label="도약 카드 ${t.s}장">${known?t.sprint.map(n=>`<i class="${dk(n)}">${n}</i>`).join(''):'<i class="q">?</i>'.repeat(t.s)}</div>`:''}<small>${!i?'출발':t.n===END?'탈출구':t.up?'찾음':'숨음'}</small></div>`}).join('');
+ $('#mid').innerHTML=[0,1,2].map(d=>`<button class="pile" data-draw="${d}" ${my&&g.phase==='draw'&&g.left[d]?'':'disabled'}><i class="d${d}"></i><span>${Game.range(d)}</span><small>${g.left[d]}장</small></button>`).join('');
+ const own=$('#own');own.hidden=me()<0||pk;if(!own.hidden)own.innerHTML=run()?handHtml():noteHtml();
+ $('#log').innerHTML=g.log.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('');bar(msg)}
+function handHtml(){const can=placing(),h=[...g.players[me()].hand].sort((a,b)=>a-b);return `<h2><span>내 카드</span><small>발자국: 도약할 때 더 가는 칸</small></h2><div class="row" id="hand">${h.map(n=>{const k=n===hide?'pick':sprint.includes(n)?'run':'';return `<div class="cell ${k}"><button class="card ${dk(n)}" data-card="${n}" ${can?'':'disabled'} aria-pressed="${!!k}" aria-label="${n}번, 발자국 ${feet(n)}개">${face(n)}</button><small>${k==='pick'?'은신처':k?'도약':''}</small></div>`}).join('')}</div>`}
+function noteHtml(){const own=new Set(g.players[me()].hand),hit=new Set(g.trail.filter(t=>t.up).map(t=>t.n)),used=new Set(g.trail.filter(t=>t.up).flatMap(t=>t.sprint??[])),pick=hunting()&&!memoMode;
+ return `<h2><span>수사 노트</span>${hunting()?`<span class="tabs"><button data-mode="0" class="${pick?'on':''}">수사할 숫자</button><button data-mode="1" class="${pick?'':'on'}">메모</button></span>`:'<small>숫자를 눌러 X 표시</small>'}</h2><div class="grid">${Array.from({length:END},(_,i)=>i+1).map(n=>{const fix=own.has(n)||used.has(n),s=sel.includes(n)&&hunting();return `<button data-num="${n}" class="${hit.has(n)?'hit':s?'sel':fix?'mine x':memo.has(n)?'x':''}" ${hit.has(n)||fix||n===END?'disabled':''} aria-label="${n}${hit.has(n)?' 찾은 은신처':own.has(n)?' 내 카드':used.has(n)?' 공개된 도약 카드':memo.has(n)?' X 표시함':''}">${n}</button>`}).join('')}</div><p class="key"><span><i style="background:var(--blue)"></i>찾은 은신처</span><span><i style="background:var(--raise)"></i>내 카드와 공개된 도약 카드</span></p>`}
+function bar(msg){const b=$('#bar'),t=g.players[g.turn].name;let h;
+ if(off)h='서버와 연결이 끊겼습니다. 다시 연결하는 중…';
+ else if(g.phase==='over')h=`<span><b>${esc(g.players[g.winner].name)} (${g.winner===g.first?'도망자':'수사관'}) 승리!</b> ${{caught:'은신처를 모두 찾았습니다.',escape:'42번으로 탈출했습니다.',hunt:'마지막 추적을 따돌렸습니다.'}[g.how]}</span>${me()<0?'':'<button class="go" data-do="again">한 판 더</button>'}`;
+ else if(msg)h=esc(msg);else if(busy)h='보내는 중…';
+ else if(g.phase==='pick')h=mine()?'<span><b>어느 쪽을 할까요?</b></span><button class="go" data-role="1">도망자</button><button class="go" data-role="0">수사관</button>':`<span><b>${esc(t)}</b> 님이 역할을 고르는 중입니다.</span>`;
+ else if(!mine())h=`<span>${g.phase==='hunt'?'마지막 추적입니다. ':''}<b>${esc(t)}</b> 차례를 기다리는 중입니다.</span>`;
+ else if(g.phase==='draw')h=`<span>카드를 뽑을 더미를 고르세요.${!run()&&g.draws>1?' (2장)':''}</span>`;
+ else if(hunting()){const s=[...sel].sort((a,b)=>a-b);h=`<span>${s.length?`<b>${s.join(', ')}</b>번을 수사할까요?${s.length>1?' 모두 맞아야 합니다.':''}`:g.phase==='hunt'?'<b>마지막 추적!</b> 한 번이라도 틀리면 집니다.':'수사할 숫자를 고르세요.'}</span><button class="go" data-do="guess" ${s.length?'':'disabled'}>수사</button>`}
+ else{const last=g.trail.at(-1).n,why=hide!=null?Game.blocked(g.players[me()].hand,last,hide,sprint):null;
+  h=`<span>${hide==null?`${sprint.length?'은신처로 쓸 카드를 고르세요. ':''}<b>${Game.reach(last,sprint)}</b>번까지 갈 수 있습니다.`:why?`<b>${hide}</b>번: ${why}`:`<b>${hide}</b>번에 숨기${sprint.length?`, 도약 ${sprint.join(', ')}`:''}`}</span>${hide!=null?`<button class="go" data-do="place" ${why?'disabled':''}>놓기</button>`:g.phase==='start'?g.trail.length>1?'<button data-do="end">여기까지</button>':'':`<button data-do="more">${Game.lowest(g.left)<0?'쉬기':`안 놓고 ${Game.range(Game.lowest(g.left))} 1장 뽑기`}</button>`}`}
+ b.innerHTML=h}
+async function api(p,v){const r=await fetch(ROOM+p,{method:'POST',body:JSON.stringify({token:token(),...v})});const j=await r.json();if(!r.ok)throw Error(j.error);return j}
+const why=e=>e instanceof TypeError?'연결이 끊겼습니다. 잠시 후 다시 해 주세요.':e.message;
+async function send(action){if(!mine())return;busy=true;draw();let m;try{await api('act',{rev:net.rev,action})}catch(e){m=why(e)}busy=false;draw(m)}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset;
+ if(d.card!=null){const n=+d.card;if(n===hide)hide=null;else if(sprint.includes(n))sprint=sprint.filter(x=>x!==n);else if(hide==null&&n>g.trail.at(-1).n)hide=n;else if(n===END){if(hide!=null)sprint=[...sprint.filter(x=>x!==hide),hide];hide=n}else sprint=[...sprint,n];draw();$(`[data-card="${n}"]`)?.focus()}
+ else if(d.num!=null){const n=+d.num;if(hunting()&&!memoMode)sel=sel.includes(n)?sel.filter(x=>x!==n):[...sel,n];else{memo.has(n)?memo.delete(n):memo.add(n);saveMemo()}draw();$(`[data-num="${n}"]`)?.focus()}
+ else if(d.role!=null)send({type:'role',run:d.role==='1'});
+ else if(d.mode!=null){memoMode=d.mode==='1';draw()}
+ else if(d.draw!=null)send({type:'draw',deck:+d.draw});else if(d.do==='place')send({type:'place',n:hide,sprint});else if(d.do==='more')send({type:'more'});else if(d.do==='end')send({type:'end'});else if(d.do==='guess')send({type:'guess',ns:sel});
+ else if(d.do==='again')api('new').catch(x=>bar(why(x)));else if(d.seat!=null)api('join',{seat:+d.seat}).then(()=>$('#join').close(),x=>{$('#jm').textContent=why(x)})});
+$('#new').onclick=()=>{if(g.phase==='over'||confirm('지금 판을 끝내고 새로 시작할까요?'+(SOLO?'':' 상대 화면도 함께 바뀝니다.')))api('new').catch(x=>bar(why(x)))};
+$('#help').onclick=()=>$('#rules').showModal();$('#home').onclick=()=>location.href='/';
+$('#seat').onclick=async()=>{if(net.seat<0){$('#jm').textContent='';$('#join').showModal()}else if(confirm(SOLO?'나갈까요? 이 판은 사라집니다.':'자리에서 나갈까요? 둘 다 나가면 이 판은 사라집니다.')){try{await api('leave');es?.close();location.href='/'}catch(e){bar(why(e))}}};
+function status(){$('#seat').hidden=false;$('#seat').textContent=net.seat<0?'참가':'나가기';$('#new').hidden=net.seat<0;
+ net.seats.forEach((x,i)=>{const b=$(`[data-seat="${i}"]`);b.disabled=x.taken&&x.online;b.textContent=x.taken?x.online?`${x.name} 앉음`:`${x.name} 대신 앉기`:'빈자리에 앉기'});
+ const o=net.seats[1-net.seat],n=$('#net');n.hidden=net.seat<0||o.online;if(!n.hidden)n.innerHTML=o.taken?'상대의 연결이 끊겼습니다. 돌아오면 이어서 할 수 있습니다.':net.urls.length?`상대를 기다리는 중입니다. 접속 주소: <b>http://${esc(net.urls[0])}</b>`:'상대를 기다리는 중입니다.'}
+// 떠난 화면이 연결을 붙잡고 있으면 브라우저의 동시 연결 한도가 차서 다음 화면이 멈춘다.
+addEventListener('pagehide',()=>es?.close());addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+function connect(){es?.close();es=new EventSource(ROOM+'events?token='+encodeURIComponent(token()??''));
+ es.onmessage=e=>{const x=JSON.parse(e.data);roomUpdate(x);const changed=x.rev!==net.rev||off||!g,other=x.g.id!==g?.id;net=x;g=x.g;off=false;if(other)loadMemo();if(changed){hide=null;sprint=[];sel=[];memoMode=false;draw()}status();if(net.seat<0&&!asked){asked=true;$('#join').showModal()}};
+ es.onerror=()=>{roomUpdate();off=true;if(g)draw();if(es.readyState===2)setTimeout(connect,3000)}}
+if(!location.protocol.startsWith('http'))$('#bar').textContent='서로의 카드를 숨겨야 해서 각자 기기로만 할 수 있습니다. start.bat을 실행해 주세요.';
+else api('join').then(r=>{asked=r.seat>=0;connect()},e=>{if(e instanceof TypeError)$('#bar').textContent='서버에 연결할 수 없습니다. 새로고침해 주세요.';else location.replace('/')});
+</script></body></html>

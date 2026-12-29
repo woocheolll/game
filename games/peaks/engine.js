@@ -1,6 +1,6 @@
 // 다섯 봉우리 규칙. 산마다 고도 2~10과 장비 3장, 모두 60장. 장비는 n이 0이다.
 (function (root) {
-  const meta = { title: '다섯 봉우리', desc: '낮은 카드부터 놓아 산 오르기' };
+  const meta = { title: '다섯 봉우리', desc: '낮은 카드부터 놓아 산 오르기', limit: 45 };
   const PEAKS = ['눈산', '숲산', '불산', '모래산', '수정산'], HAND = 8, ROUNDS = 3, COST = 20;
   const CARDS = PEAKS.flatMap((_, s) => Array.from({ length: 12 }, (_, i) => ({ id: s * 12 + i, s, n: i < 3 ? 0 : i - 1 })));
   const label = (c) => `${PEAKS[c.s]} ${c.n || '장비'}`;
@@ -33,6 +33,11 @@
     const g = copy(state), need = (ok, why) => { if (!ok) throw new Error(why); };
     need(canAct(g, seat), '지금은 할 수 없습니다');
     const p = g.players[seat], say = (t) => g.log.unshift(`${p.name}: ${t}`);
+    if (a.type === 'timeout') {
+      need(g.phase !== 'between', '지금은 할 수 없습니다'); say('시간 초과');
+      if (g.phase === 'place') { g.barred = null; g.turn = 1 - g.turn; g.log.length = Math.min(g.log.length, 20); return g; }
+      a = { type: 'draw', from: 'deck' }; // 카드를 이미 냈으면 손패 수가 맞도록 더미에서 뽑아 준다
+    }
     if (g.phase === 'between') {
       need(a.type === 'ready', '다음 라운드를 눌러 주세요'); p.ready = true;
       if (g.players.every((x) => x.ready)) {

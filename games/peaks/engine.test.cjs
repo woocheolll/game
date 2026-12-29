@@ -33,3 +33,10 @@ test('무작위 300판: 3라운드로 끝나고, 60장이 유지되고, 상대 �
     assert.equal(g.round, 3); assert.ok(g.players.every((p) => p.scores.length === 3 && p.total === p.scores.reduce((a, b) => a + b)));
   }
 });
+test('시간 초과: 카드를 내기 전이면 넘기고, 낸 뒤면 더미에서 뽑아 준다', () => {
+  const E = require('./engine.js'), g = E.newGame(), t = E.act(g, { type: 'timeout' }, 0);
+  assert.equal(t.turn, 1); assert.equal(t.deck.length, g.deck.length); assert.equal(t.players[0].hand.length, 8);
+  const d = E.act(g, { type: 'discard', id: g.players[0].hand[0].id }, 0), u = E.act(d, { type: 'timeout' }, 0);
+  assert.equal(u.turn, 1); assert.equal(u.phase, 'place'); assert.equal(u.players[0].hand.length, 8); assert.equal(u.deck.length, g.deck.length - 1);
+  d.deck.length = 1; assert.equal(E.act(d, { type: 'timeout' }, 0).phase, 'between');
+});

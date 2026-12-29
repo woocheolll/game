@@ -35,3 +35,6 @@ test('무작위 500판에서 돌 수가 맞는다', () => {
     assert.equal(g.board.filter((c) => c !== -1).length, g.moves);
   }
 });
+test('시간 초과: 돌 없이 차례만 넘어간다', () => {
+  const g = put(G.newGame(), 7, 7), h = G.act(g, { type: 'timeout' }); assert.equal(h.turn, 0); assert.deepEqual(h.board, g.board); assert.equal(h.moves, 1);
+});

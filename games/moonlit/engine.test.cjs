@@ -51,3 +51,8 @@ test('무작위 300판에서 재료와 카드 수가 유지된다', () => {
     }
   }
 });
+test('시간 초과: 차례가 넘어가고, 반납하던 중이면 10개로 맞춘다', () => {
+  const E = require('./engine.js'), g = E.newGame(), t = E.act(g, { type: 'timeout' }); assert.equal(t.turn, 1); assert.deepEqual(t.players[0].mats, g.players[0].mats);
+  g.phase = 'return'; g.players[0].mats = [4, 3, 2, 1, 0, 2]; const r = E.act(g, { type: 'timeout' });
+  assert.deepEqual(r.players[0].mats, [2, 3, 2, 1, 0, 2]); assert.equal(r.supply[0], g.supply[0] + 2); assert.equal(r.turn, 1); assert.equal(r.phase, 'play');
+});

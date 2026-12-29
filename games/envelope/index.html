@@ -26,14 +26,14 @@ h2{font-size:15px;margin:0 0 12px;display:flex;justify-content:space-between;gap
 <p class="net" id="net" hidden></p><section id="foe" class="zone"></section><div class="mid" id="mid"></div><section id="own" class="zone"></section><ul id="log"></ul></main>
 <div id="bar" role="status"></div>
 <dialog id="rules"><h2>비밀 봉투 규칙</h2><p>상대의 봉투를 먼저 모두 열면 이깁니다.</p><ul>
-<li>남색과 하늘색 봉투에 1~12와 <b>백지(조커)</b>가 한 장씩 있고, 4장씩 받고 시작합니다.</li>
+<li>남색과 하늘색 봉투에 0~11과 <b>백지(조커)</b>가 한 장씩 있고, 4장씩 받고 시작합니다.</li>
 <li>봉투는 왼쪽부터 <b>작은 숫자</b> 순서입니다. 숫자가 같으면 남색이 왼쪽입니다. <b>백지는 아무 데나</b> 둘 수 있습니다.</li>
 <li>내 차례에 봉투를 한 장 뽑고, 상대 봉투 하나를 골라 숫자를 맞힙니다.</li>
 <li><b>맞히면</b> 그 봉투가 열리고, 더 맞히거나 멈출 수 있습니다. 멈추면 뽑은 봉투는 숨긴 채 내 줄에 들어갑니다.</li>
 <li><b>틀리면</b> 뽑은 봉투를 공개해 내 줄에 놓습니다. 남은 봉투가 없을 때는 내 봉투 하나를 골라 공개합니다.</li>
-<li>백지를 뽑아도 상대에게는 다른 봉투와 똑같이 보입니다.</li></ul><form method="dialog" class="acts"><button>닫기</button></form></dialog>
+<li>백지를 뽑아도 상대에게는 다른 봉투와 똑같이 보입니다.</li><li><b>순서:</b> 다음 판은 진 사람이 먼저 합니다. 비기면 번갈아 합니다.</li><li><b>시간:</b> 한 차례는 60초이고, 맞힐 때마다 60초를 새로 받습니다. 시간이 지나면 차례가 넘어갑니다. 뽑은 봉투는 한 번이라도 맞혔으면 숨긴 채, 아니면 공개한 채 놓입니다. 공개할 봉투를 고르던 중이면 하나가 무작위로 공개됩니다.</li></ul><form method="dialog" class="acts"><button>닫기</button></form></dialog>
 <dialog id="join"><h2>자리 고르기</h2><p>두 자리가 모두 찼습니다. 연결이 끊긴 사람의 자리에는 대신 앉을 수 있습니다.</p><div class="acts"><button data-seat="0" style="flex:1"></button><button data-seat="1" style="flex:1"></button></div><p id="jm" role="alert"></p><form method="dialog" class="acts"><button>구경만 하기</button></form></dialog>
-<script src="engine.js"></script><script>
+<script src="engine.js"></script><script src="../../room.js"></script><script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),SOLO=location.search==='?solo',ROOM=`/api/${SOLO?'s':'g'}/envelope/`,token=()=>localStorage.getItem('gameroom-token');
 const {COLORS,BLANK,label}=Game;let g,net={seat:-1,seats:[],urls:[],rev:0},busy=false,off=false,es,asked=false,target=null,num=null,slot=null,order=null;
 const me=()=>net.seat,mine=()=>me()>=0&&!busy&&!off&&(g.phase==='setup'?!g.players[me()].ready:g.phase!=='over'&&g.turn===me());
@@ -44,7 +44,7 @@ function seen(c){const s=new Set();g.players.forEach(p=>p.tiles.forEach(t=>{if(t
 function draw(msg){const w=me()<0?0:me(),f=1-w,A=g.players[w],B=g.players[f],my=mine(),guess=my&&g.phase==='guess',on=i=>g.phase==='setup'?!g.players[i].ready:g.phase!=='over'&&g.turn===i;
  const head=(p,i)=>`<h2><span>${esc(p.name)}${me()===i?' (나)':''}</span><small>${g.phase==='setup'?p.ready?'준비 완료':'준비 중':`숨은 봉투 ${p.tiles.filter(t=>!t.up).length}장`}</small></h2>`;
  $('#foe').className='zone'+(on(f)?' on':'');$('#own').className='zone'+(on(w)?' on':'');
- let pad='';if(guess&&target!=null){const s=seen(B.tiles[target].c),miss=B.tiles[target].miss;pad=`<div class="pad" aria-label="숫자 고르기">${[1,2,3,4,5,6,7,8,9,10,11,12,0].map(n=>`<button data-num="${n}" class="${num===n?'sel':''}" ${s.has(n)||miss.includes(n)?'disabled':''}>${label(n)}</button>`).join('')}</div>`}
+ let pad='';if(guess&&target!=null){const s=seen(B.tiles[target].c),miss=B.tiles[target].miss;pad=`<div class="pad" aria-label="숫자 고르기">${[0,1,2,3,4,5,6,7,8,9,10,11,BLANK].map(n=>`<button data-num="${n}" class="${num===n?'sel':''}" ${s.has(n)||miss.includes(n)?'disabled':''}>${label(n)}</button>`).join('')}</div>`}
  $('#foe').innerHTML=head(B,f)+`<div class="row">${B.tiles.map((t,i)=>cell(t,i,{on:guess&&!t.up,data:`data-foe="${i}"`,cls:(guess&&target===i?'sel ':'')+fresh(f,i)})).join('')}</div>`+pad;
  $('#mid').innerHTML=g.phase==='over'?'':[0,1].map(c=>`<button class="pile" data-draw="${c}" ${my&&g.phase==='draw'&&g.left[c]?'':'disabled'}><i class="c${c}"></i>${COLORS[c]} ${g.left[c]}장</button>`).join('')+(g.drawn&&g.turn!==w?`<span class="pile"><i class="c${g.drawn.c}"></i>뽑은 봉투</span>`:'');
  // 준비와 끼울 자리는 모두 내 화면 안에서만 바뀌고, 다음 행동을 할 때 함께 전송된다.
@@ -79,13 +79,13 @@ function status(){$('#seat').hidden=false;$('#seat').textContent=net.seat<0?'참
 // 떠난 화면이 연결을 붙잡고 있으면 브라우저의 동시 연결 한도가 차서 다음 화면이 멈춘다.
 addEventListener('pagehide',()=>es?.close());addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 function connect(){es?.close();es=new EventSource(ROOM+'events?token='+encodeURIComponent(token()??''));let hand='',had='';
- es.onmessage=e=>{const x=JSON.parse(e.data),changed=x.rev!==net.rev||off||!g;net=x;g=x.g;off=false;
+ es.onmessage=e=>{const x=JSON.parse(e.data);roomUpdate(x);const changed=x.rev!==net.rev||off||!g;net=x;g=x.g;off=false;
   const own=net.seat<0?null:g.players[net.seat],k=net.seat+JSON.stringify(own?.tiles),d=net.seat>=0&&g.turn===net.seat&&g.drawn?JSON.stringify(g.drawn):'';
   if(k!==hand||g.phase!=='setup'){if(changed){target=num=null}}
   if(k!==hand){hand=k;order=own?.tiles.map((_,i)=>i)}
   if(d!==had){had=d;slot=d?g.drawn.slots[Math.floor(Math.random()*g.drawn.slots.length)]:null}
   if(changed)draw();status();if(net.seat<0&&!asked){asked=true;$('#join').showModal()}};
- es.onerror=()=>{off=true;if(g)draw();if(es.readyState===2)setTimeout(connect,3000)}}
+ es.onerror=()=>{roomUpdate();off=true;if(g)draw();if(es.readyState===2)setTimeout(connect,3000)}}
 if(!location.protocol.startsWith('http'))$('#bar').textContent='서로의 봉투를 숨겨야 해서 각자 기기로만 할 수 있습니다. start.bat을 실행해 주세요.';
 else api('join').then(r=>{asked=r.seat>=0;connect()},e=>{if(e instanceof TypeError)$('#bar').textContent='서버에 연결할 수 없습니다. 새로고침해 주세요.';else location.replace('/')});
 </script></body></html>

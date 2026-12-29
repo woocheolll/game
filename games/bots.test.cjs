@@ -8,7 +8,7 @@ function duel(id, foe, n, budget = 80) {
     let g = G.newGame(undefined, Math.random, k % 2), i = 0;
     while (g.phase !== 'over') {
       assert.ok(i++ < 3000, '끝나지 않음');
-      const s = G.canAct ? (G.canAct(g, 0) ? 0 : 1) : g.turn, v = G.view ? G.view(g, s) : g, t = Date.now();
+      const s = G.canAct ? (G.canAct(g, 0) ? 0 : 1) : g.turn, v = G.view ? G.view(g, s, s === 0) : g, t = Date.now();
       const a = s === 0 ? bot(v, 0, Math.random, budget) : foe(v, 1, G); if (s === 0) r.slow = Math.max(r.slow, Date.now() - t);
       g = G.act(g, a, s);
     }
@@ -18,7 +18,7 @@ function duel(id, foe, n, budget = 80) {
 }
 const near = (g, s, G) => { // 바로 이기거나 막고, 아니면 돌 옆에 두는 초보
   const ok = g.board.map((_, p) => p).filter((p) => !G.blocked(g, p));
-  const five = (c) => ok.find((p) => { const x = G.act({ ...g, turn: c }, { type: 'put', at: p }); return x.phase === 'over'; });
+  const five = (c) => ok.find((p) => { if (G.blocked({ ...g, turn: c }, p)) return false; const x = G.act({ ...g, turn: c }, { type: 'put', at: p }); return x.phase === 'over'; });
   const m = five(s) ?? five(1 - s); if (m !== undefined && ok.includes(m)) return { type: 'put', at: m };
   const q = ok.filter((p) => [-16, -15, -14, -1, 1, 14, 15, 16].some((d) => g.board[p + d] === s)); return { type: 'put', at: pick(q.length ? q : ok) };
 };
@@ -39,7 +39,19 @@ const hiker = (v, s, G) => { // 놓을 수 있는 낮은 카드부터, 3장 이�
   const p = v.players[s], h = [...p.hand].sort((a, b) => a.n - b.n), ok = h.find((c) => G.fits(p.routes[c.s], c) && (p.routes[c.s].length || h.filter((x) => x.s === c.s).length >= 3));
   return ok ? { type: 'play', id: ok.id } : { type: 'discard', id: h[0].id };
 };
-for (const [id, foe, n, min, budget] of [['peaks', hiker, 60, 38, 0], ['peaks', hiker, 2, 0, 15], ['omok', near, 12, 10], ['moonlit', greedy, 8, 4], ['envelope', guesser, 60, 45]]) {
+const rookie = (v, s, G) => { // 도망자면 낮은 카드를 모두 도약에 쓰고, 수사관이면 안 해 본 숫자를 아무거나 찍는 초보
+  if (v.phase === 'pick') return { type: 'role', run: Math.random() < 0.5 };
+  const h = v.players[s].hand, last = v.trail.at(-1).n; if (v.phase === 'draw') return { type: 'draw', deck: pick([0, 1, 2].filter((d) => v.left[d])) };
+  if (s !== v.first) { const open = v.trail.filter((t) => t.up).flatMap((t) => [t.n, ...t.sprint]); return { type: 'guess', ns: [pick([...Array(41).keys()].map((x) => x + 1).filter((n) => n < v.trail.length * 5 + 2 && !h.includes(n) && !open.includes(n)))] }; }
+  const low = h.filter((x) => x <= last), go = (sp) => h.filter((n) => !sp.includes(n) && !G.blocked(h, last, n, sp)), a = go([]), b = go(low);
+  return a.length ? { type: 'place', n: pick(a), sprint: [] } : b.length ? { type: 'place', n: b.at(-1), sprint: low } : { type: v.phase === 'start' ? 'end' : 'more' };
+};
+const wanderer = (v, s, G) => { // 벽을 외우지 않고 목표 쪽으로만 가 보는 사람
+  if (v.phase === 'roll') return { type: 'roll' };
+  const p = v.players[s].pos, far = (q) => Math.abs((q % G.N) - (v.target % G.N)) + Math.abs(Math.floor(q / G.N) - Math.floor(v.target / G.N)), ok = G.near(p).filter((q) => v.left > 1 || !G.closed(v, s, q)), to = ok.filter((q) => far(q) < far(p));
+  return { type: 'step', to: pick(to.length && Math.random() < 0.85 ? to : ok) };
+};
+for (const [id, foe, n, min, budget] of [['maze', wanderer, 60, 42], ['chase', rookie, 60, 38], ['peaks', hiker, 60, 38, 0], ['peaks', hiker, 2, 0, 15], ['omok', near, 12, 10], ['moonlit', greedy, 8, 4], ['envelope', guesser, 60, 45]]) {
   test(`${id}: 규칙을 지키며 끝까지 두고 초보를 이긴다`, (t) => { const r = duel(id, foe, n, budget); t.diagnostic(`${id} ${n}판 ${r.win}승 ${r.draw}무, 가장 오래 걸린 수 ${r.slow}ms`); assert.ok(r.win >= min); assert.ok(r.slow < 1500); });
 }
 test('omok: 이길 수 있으면 이기고, 넷은 막는다', () => {

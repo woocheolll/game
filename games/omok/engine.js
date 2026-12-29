@@ -1,7 +1,7 @@
 // 오목 규칙. 15x15, 다섯 개 이상 이으면 승리, 흑백 모두 삼삼 금지.
 (function (root) {
   const N = 15, DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]], EMPTY = -1;
-  const meta = { title: '오목', desc: '다섯 개를 먼저 한 줄로 잇기' };
+  const meta = { title: '오목', desc: '다섯 개를 먼저 한 줄로 잇기', limit: 30 };
   const at = (b, x, y) => (x < 0 || y < 0 || x >= N || y >= N ? null : b[y * N + x]);
 
   /** (x, y)를 지나는 같은 색 줄과, 줄 양 끝이 비었는지 */
@@ -44,6 +44,7 @@
   });
   function act(state, a) {
     const g = JSON.parse(JSON.stringify(state));
+    if (a.type === 'timeout') { if (g.phase !== 'play') throw new Error('끝난 판입니다'); g.turn = 1 - g.turn; return g; }
     if (a.type !== 'put') throw new Error('알 수 없는 행동');
     const why = blocked(g, a.at); if (why) throw new Error(why);
     g.board[a.at] = g.turn; g.last = a.at; g.moves++;

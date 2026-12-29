@@ -53,10 +53,10 @@ dialog label{display:block;margin-bottom:10px}dialog input{font:inherit;width:10
 <li>카드 왼쪽 위 숫자는 점수, 오른쪽 위 그림은 작품 종류, 아래는 비용입니다. 비용이 흐리게 보이면 그 재료는 이미 충분한 것입니다. 왼쪽 III, II, I은 대작, 작품, 소품 더미입니다.</li>
 <li>폰 화면 아래의 숫자는 내 재료이고, 파란색 +는 할인입니다.</li>
 <li>차례가 끝날 때 재료는 달조각을 합쳐 10개까지 가질 수 있습니다.</li>
-<li>누군가 15점이 되면 두 사람의 차례 수를 맞추고 끝냅니다. 동점이면 작품을 적게 만든 쪽이 이깁니다.</li></ul><form method="dialog" class="acts"><button>닫기</button></form></dialog>
+<li>누군가 15점이 되면 두 사람의 차례 수를 맞추고 끝냅니다. 동점이면 작품을 적게 만든 쪽이 이깁니다.</li><li><b>순서:</b> 다음 판은 진 사람이 먼저 합니다. 비기면 번갈아 합니다.</li><li><b>시간:</b> 한 차례는 60초입니다. 시간이 지나면 차례가 넘어갑니다. 반납하던 중이면 많이 가진 재료부터 자동으로 반납합니다.</li></ul><form method="dialog" class="acts"><button>닫기</button></form></dialog>
 <dialog id="join"><h2>자리 고르기</h2><p class="note">두 자리가 모두 찼습니다. 연결이 끊긴 사람의 자리에는 대신 앉을 수 있습니다.</p><div class="acts" style="justify-content:stretch"><button data-seat="0" style="flex:1"></button><button data-seat="1" style="flex:1"></button></div><p class="note" id="jm" role="alert"></p><form method="dialog" class="acts"><button>구경만 하기</button></form></dialog>
 <dialog id="setup"><h2>새 게임</h2><form id="sf"><label>먼저 하는 사람<input id="n0" maxlength="10"></label><label>나중에 하는 사람<input id="n1" maxlength="10"></label><p class="note" id="warn">진행 중인 게임은 사라집니다.</p><div class="acts"><button type="button" id="cancel">취소</button><button>시작</button></div></form></dialog>
-<script src="engine.js"></script>
+<script src="engine.js"></script><script src="../../room.js"></script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),SAVE='moonlit-workshop';
 const {KINDS,SHARD}=Game,NAMES=[...KINDS,'달조각'];
@@ -103,7 +103,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  else if(d.do==='take')go({type:'take',sel});else if(d.do==='make'||d.do==='hold')go({type:d.do,id:card});else if(d.do==='pass')go({type:'pass'});
  else if(d.do==='clear'){sel=[0,0,0,0,0];card=null;draw()}else if(d.do==='again')NET?api('new').catch(e=>bar(esc(e.message))):setup(true);
  else if(d.seat!=null)sit(+d.seat)});
-function setup(swap){const n=g.players.map(p=>p.name);if(swap)n.reverse();$('#n0').value=n[0];$('#n1').value=n[1];$('#warn').hidden=g.phase==='over'||!g.log.length;$('#setup').showModal()}
+function setup(swap){const n=g.players.map(p=>p.name);if(swap&&g.winner!==1)n.reverse();$('#n0').value=n[0];$('#n1').value=n[1];$('#warn').hidden=g.phase==='over'||!g.log.length;$('#setup').showModal()}
 $('#new').onclick=()=>{if(!NET)return setup(false);if(g.phase==='over'||confirm('지금 판을 끝내고 새로 시작할까요?'+(SOLO?'':' 상대 화면도 함께 바뀝니다.')))api('new').catch(e=>bar(esc(e.message)))};$('#cancel').onclick=()=>$('#setup').close();$('#help').onclick=()=>$('#rules').showModal();
 $('#sf').onsubmit=e=>{e.preventDefault();full=Game.newGame([$('#n0').value.trim()||'1번 장인',$('#n1').value.trim()||'2번 장인']);g=Game.view(full,full.turn);sel=[0,0,0,0,0];card=null;save();$('#setup').close();draw()};
 let es,asked=false;
@@ -116,9 +116,9 @@ function status(){const other=net.seats[1-net.seat],n=$('#net');$('#seat').hidde
 // 떠난 화면이 연결을 붙잡고 있으면 브라우저의 동시 연결 한도가 차서 다음 화면이 멈춘다.
 addEventListener('pagehide',()=>es?.close());addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 function connect(){es?.close();es=new EventSource(ROOM+'events?token='+encodeURIComponent(token()??''));
- es.onmessage=e=>{const x=JSON.parse(e.data),changed=x.rev!==net.rev;net=x;g=x.g;if(changed){sel=[0,0,0,0,0];card=null}
+ es.onmessage=e=>{const x=JSON.parse(e.data);roomUpdate(x);const changed=x.rev!==net.rev;net=x;g=x.g;if(changed){sel=[0,0,0,0,0];card=null}
   if(changed||!$('#bar').innerHTML||$('#bar').dataset.off){delete $('#bar').dataset.off;draw()}status();lobby();if(net.seat<0&&!asked){asked=true;$('#join').showModal()}};
- es.onerror=()=>{$('#bar').dataset.off=1;$('#bar').textContent='서버와 연결이 끊겼습니다. 다시 연결하는 중…';if(es.readyState===2)setTimeout(connect,3000)}}
+ es.onerror=()=>{roomUpdate();$('#bar').dataset.off=1;$('#bar').textContent='서버와 연결이 끊겼습니다. 다시 연결하는 중…';if(es.readyState===2)setTimeout(connect,3000)}}
 $('#seat').onclick=async()=>{if(net.seat<0){$('#jm').textContent='';$('#join').showModal()}else if(confirm(SOLO?'나갈까요? 이 판은 사라집니다.':'자리에서 나갈까요? 둘 다 나가면 이 판은 사라집니다.')){try{await api('leave');es?.close();location.href='/'}catch(e){bar(esc(e.message))}}};
 $('#home').onclick=()=>location.href='/';
 // 들어오면 빈자리에 자동으로 앉는다. 닉네임이 없으면 첫 화면으로 보낸다.

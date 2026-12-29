@@ -5,7 +5,7 @@ function odds(v, seat) {
   const foe = v.players[1 - seat].tiles, seen = new Set(), id = (c, n) => c * 100 + n;
   for (const p of v.players) for (const t of p.tiles) if (t.n !== undefined) seen.add(id(t.c, t.n));
   if (v.drawn?.n !== undefined) seen.add(id(v.drawn.c, v.drawn.n));
-  const can = foe.map((t) => (t.up ? [t.n] : Array.from({ length: G.MAX + 1 }, (_, n) => n).filter((n) => !seen.has(id(t.c, n)) && !t.miss.includes(n))));
+  const can = foe.map((t) => (t.up ? [t.n] : Array.from({ length: G.BLANK + 1 }, (_, n) => n).filter((n) => !seen.has(id(t.c, n)) && !t.miss.includes(n))));
   const count = (opts) => {
     const memo = new Map();
     const f = (i, last, used) => {
