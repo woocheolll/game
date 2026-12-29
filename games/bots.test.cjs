@@ -47,7 +47,7 @@ const rookie = (v, s, G) => { // 도망자면 낮은 카드를 모두 도약에 
   return a.length ? { type: 'place', n: pick(a), sprint: [] } : b.length ? { type: 'place', n: b.at(-1), sprint: low } : { type: v.phase === 'start' ? 'end' : 'more' };
 };
 const wanderer = (v, s, G) => { // 벽을 외우지 않고 목표 쪽으로만 가 보는 사람
-  if (v.phase === 'pick') return { type: 'level', level: pick([0, 1, 2]) }; if (v.phase === 'roll') return { type: 'roll' };
+  if (v.phase === 'roll') return { type: 'roll' };
   const p = v.players[s].pos, far = (q) => Math.abs((q % G.N) - (v.target % G.N)) + Math.abs(Math.floor(q / G.N) - Math.floor(v.target / G.N)), ok = G.near(p).filter((q) => v.left > 1 || !G.closed(v, s, q)), to = ok.filter((q) => far(q) < far(p));
   return { type: 'step', to: pick(to.length && Math.random() < 0.85 ? to : ok) };
 };

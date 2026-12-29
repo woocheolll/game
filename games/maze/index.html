@@ -10,15 +10,14 @@ main{width:min(100%,calc(100dvh - 275px));min-width:min(100%,340px);max-width:72
 #board{display:block;width:100%;border-radius:12px;touch-action:manipulation;box-shadow:0 2px 3px #2232413d,0 12px 28px #22324147}#board.my{cursor:pointer}
 .pawn{transition:transform .3s ease-out}@media(prefers-reduced-motion:reduce){.pawn{transition:none}}
 #last{margin:8px 4px 0;font-size:14px;text-align:center;min-height:20px}
-#bar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:58px;padding-top:6px;text-align:center;font-size:16px}.go{padding:10px 24px}.net{margin:0;font-size:14px;text-align:center}.lv{display:flex;gap:8px}.lv button{padding:7px 18px;line-height:1.25;box-shadow:var(--shade)}.lv small{display:block;font-size:12px}.die{width:38px;height:38px;flex:none}
+#bar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:58px;padding-top:6px;text-align:center;font-size:16px}.go{padding:10px 24px}.net{margin:0;font-size:14px;text-align:center}.die{width:38px;height:38px;flex:none}
 </style></head><body><main>
 <header><h1>안개 미로</h1><button id="home">게임 목록</button><button id="seat" hidden></button><button id="help">규칙</button><button id="new" hidden>새 판</button></header>
 <div class="who" id="who"></div>
 <svg id="board" viewBox="0 0 120 120" tabindex="0" role="application" aria-label="미로판. 주사위를 굴린 뒤 방향키나 누르기로 한 칸씩 움직입니다."><g id="base"></g><g id="live"></g><g id="p1" class="pawn"></g><g id="p0" class="pawn"></g></svg>
 <p id="last"></p><div id="bar" role="status"></div><p class="net" id="net" hidden></p></main>
 <dialog id="rules"><h2>안개 미로 규칙</h2><p>빛나는 문양에 먼저 닿아 모읍니다. <b>문양 다섯 개</b>를 먼저 모으면 이깁니다.</p><ul>
-<li>미로에는 <b>보이지 않는 벽</b>이 있습니다. 어느 칸이든 갈 수 있는 길은 꼭 있습니다.</li>
-<li><b>난이도:</b> 하는 벽 12개, 중은 20개, 상은 24개입니다. 컴퓨터도 난이도가 높을수록 벽을 더 잘 외웁니다. 판을 시작할 때 먼저 할 사람이 고르고, 컴퓨터 대전에서는 늘 내가 고릅니다. 시간 안에 안 고르면 직전 난이도(첫 판은 중)로 시작합니다.</li>
+<li>미로에는 <b>보이지 않는 벽 20개</b>가 있습니다. 어느 칸이든 갈 수 있는 길은 꼭 있습니다.</li>
 <li>내 차례에 주사위(1, 2, 2, 3, 3, 4)를 굴리고, 나온 수만큼 옆 칸으로 움직입니다. 대각선으로는 못 갑니다. 덜 가고 <b>멈춰도</b> 됩니다.</li>
 <li><b>벽에 부딪히면</b> 내 출발 칸으로 돌아가고 차례가 끝납니다. 벽은 상대의 다음 차례가 끝나면 다시 사라지니 외워 두세요. 벽은 한 판 동안 바뀌지 않습니다.</li>
 <li>문양에 닿으면 갖고, 걸음이 남아도 차례가 끝납니다. 그리고 새 문양이 나타납니다. 새 문양 위에 이미 상대가 서 있으면 상대가 바로 갖습니다.</li>
@@ -26,7 +25,7 @@ main{width:min(100%,calc(100dvh - 275px));min-width:min(100%,340px);max-width:72
 <li><b>순서:</b> 다음 판은 진 사람이 먼저 합니다.</li><li><b>시간:</b> 한 차례는 45초입니다. 시간이 지나면 그 자리에 멈추고 차례가 넘어갑니다.</li></ul><form method="dialog" class="acts"><button>닫기</button></form></dialog>
 <dialog id="join"><h2>자리 고르기</h2><p>두 자리가 모두 찼습니다. 연결이 끊긴 사람의 자리에는 대신 앉을 수 있습니다.</p><div class="acts"><button data-seat="0" style="flex:1"></button><button data-seat="1" style="flex:1"></button></div><p id="jm" role="alert"></p><form method="dialog" class="acts"><button>구경만 하기</button></form></dialog>
 <script src="engine.js"></script><script src="../../room.js"></script><script>
-const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),{N,GOAL,LEVELS,START,SIGNS,near}=Game;
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),{N,GOAL,START,SIGNS,near}=Game;
 const SOLO=location.search==='?solo',ROOM=`/api/${SOLO?'s':'g'}/maze/`,token=()=>localStorage.getItem('gameroom-token');
 const ICON=["M16 3a9 9 0 1 0 5 13A8 8 0 0 1 16 3z","M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M20 4l-2 2M6 18l-2 2","M12 2l3 7 7 .600-5.300 4.700L18.300 22 12 18l-6.300 4 1.600-7.700L2 9.600 9 9z","M7 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM11 12h11v4M18 12v3","M8 11h8v11H8zM12 11V9M12 8c-3-2 0-4 0-6 0 2 3 4 0 6z","M3 12a9 8 0 0 1 18 0zM9 12v8h6v-8","M9 3h6M10.500 3v6L5 18a3 3 0 0 0 2 4h10a3 3 0 0 0 2-4L13.500 9V3M7 16h10","M3 7l4 5 5-8 5 8 4-5-2 13H5z","M12 2c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z","M5 19C4 9 10 4 20 4c0 10-5 16-15 15zM3 21l10-10","M6 2h12M6 22h12M7 2c0 7 10 13 10 20M17 2c0 7-10 13-10 20","M4 18c3-2 3-4 3-8a5 5 0 0 1 10 0c0 4 0 6 3 8zM10 21h4","M13 2L5 14h6l-1 8 9-13h-6z","M12 2v20M3.500 7l17 10M20.500 7l-17 10M9 3l3 3 3-3M9 21l3-3 3 3","M2 12c4-7 11-7 15 0-4 7-11 7-15 0zM17 12l5-5v10zM7 11v.500","M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 9c-5-9 5-9 0 0 9-5 9 5 3 3 6 9-3 11-3 3 0 8-9 6-3-3-6 2-6-8 3-3z","M12 21C3 15 1 10 3 6c3-4 8-2 9 2 1-4 6-6 9-2 2 4 0 9-9 15z","M7 4h10l5 6-10 12L2 10zM2 10h20M9 10l3 12 3-12","M12 2a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM12 7v15M7 11h10M3 14c0 5 4 8 9 8s9-3 9-8","M2 12c5-8 15-8 20 0-5 8-15 8-20 0zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z","M7 14a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM17 13a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM7 14C8 8 11 4 17 3c1 4 1 7 0 10","M1 20L9 6l4 7 3-4 7 11z","M12 2l9 3c0 9-3 13-9 17-6-4-9-8-9-17z","M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1zM12 6v14"],ink=['#223241','#94774F'];
 let g,net={seat:-1,seats:[],urls:[],rev:0},busy=false,es,asked=false,off=false,hit='',timer,back=0;
@@ -46,7 +45,7 @@ function draw(msg){const my=mine()&&g.phase==='move';
  if(g.walls)for(const e of g.walls)s+=wall(...e.split('-').map(Number),'#223241',2.4);
  if(g.bump)s+=wall(g.bump.from,g.bump.to,'#9c2f22',3.2);
  if(my)for(const p of near(g.players[me()].pos))if(go(p))s+=`<rect x="${X(p)+1.500}" y="${Y(p)+1.500}" width="15" height="15" rx="2" fill="#5D88A6" fill-opacity=".28" stroke="#5D88A6" stroke-width="1.200" stroke-dasharray="2 1.500"/>`;
- $('#live').innerHTML=s;$('#board').classList.toggle('my',my);$('#last').textContent=g.phase==='pick'?'':(g.log.length>1?`난이도 ${LEVELS[g.level??1].name} · `:'')+(g.log[0]??'');
+ $('#live').innerHTML=s;$('#board').classList.toggle('my',my);$('#last').textContent=g.log[0]??'';
  // 새로 부딪혔으면 벽까지 갔다가 출발 칸으로 돌아가는 모습을 보여 준다.
  const b=g.bump&&JSON.stringify(g.bump)!==hit?g.bump:null,first=hit==='';hit=JSON.stringify(g.bump);
  g.players.forEach((p,i)=>{if(b?.seat===i&&!first){clearTimeout(timer);put(i,X(b.from)*.62+X(b.to)*.38,Y(b.from)*.62+Y(b.to)*.38);timer=setTimeout(()=>put(i,X(g.players[i].pos),Y(g.players[i].pos)),650);back=Date.now()+640}else if(!(g.bump?.seat===i&&Date.now()<back))put(i,X(p.pos),Y(p.pos))});
@@ -57,7 +56,6 @@ function bar(msg){const b=$('#bar'),n=esc(g.players[g.turn].name),d=g.phase==='m
  if(off)h='서버와 연결이 끊겼습니다. 다시 연결하는 중…';
  else if(g.phase==='over')h=`<b>${esc(g.players[g.winner].name)} 승리!</b>${me()<0?'':'<button class="go" data-do="again">한 판 더</button>'}`;
  else if(busy)h=d+'보내는 중…';
- else if(g.phase==='pick')h=mine()?`<span><b>${msg?esc(msg):'난이도를 고르세요.'}</b></span><span class="lv">${LEVELS.map((l,i)=>`<button class="${i===g.level?'go':''}" data-level="${i}"><b>${l.name}</b><small>벽 ${l.walls}개</small></button>`).join('')}</span>`:`<span><b>${n}</b> 님이 난이도를 고르는 중입니다.</span>`;
  else if(!mine())h=msg?esc(msg):`${d}<span><b>${n}</b> 차례를 기다리는 중입니다.</span>`;
  else if(g.phase==='roll')h=`<span><b>${msg?esc(msg):'내 차례입니다.'}</b></span><button class="go" data-do="roll">주사위 굴리기</button>`;
  else h=`${d}<span>${msg?esc(msg):`<b>${g.left}칸</b> 남음`}</span><button data-do="stop" ${Game.closed(g,me(),g.players[me()].pos)?'disabled':''}>멈추기</button>`;
@@ -68,7 +66,7 @@ async function send(action){if(!mine())return;busy=true;draw();let m;try{await a
 const step=p=>{if(mine()&&g.phase==='move'&&go(p))send({type:'step',to:p})};
 $('#board').onclick=e=>{const r=$('#board').getBoundingClientRect(),x=Math.floor(((e.clientX-r.left)/r.width*120-6)/18),y=Math.floor(((e.clientY-r.top)/r.height*120-6)/18);if(x>=0&&y>=0&&x<N&&y<N)step(y*N+x)};
 $('#board').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-N,ArrowDown:N}[e.key];if(!g||!mine())return;if(d){e.preventDefault();step(g.players[me()].pos+d)}else if(e.key==='Enter'&&g.phase==='roll'){e.preventDefault();send({type:'roll'})}};
-document.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(d?.level!=null)send({type:'level',level:+d.level});else if(d?.do==='roll'||d?.do==='stop'){send({type:d.do});$('#board').focus({preventScroll:true})}else if(d?.do==='again')api('new').catch(x=>bar(why(x)));else if(d?.seat!=null)api('join',{seat:+d.seat}).then(()=>$('#join').close(),x=>{$('#jm').textContent=why(x)})});
+document.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(d?.do==='roll'||d?.do==='stop'){send({type:d.do});$('#board').focus({preventScroll:true})}else if(d?.do==='again')api('new').catch(x=>bar(why(x)));else if(d?.seat!=null)api('join',{seat:+d.seat}).then(()=>$('#join').close(),x=>{$('#jm').textContent=why(x)})});
 $('#new').onclick=()=>{if(g.phase==='over'||confirm('지금 판을 끝내고 새로 시작할까요?'+(SOLO?'':' 상대 화면도 함께 바뀝니다.')))api('new').catch(x=>bar(why(x)))};
 $('#help').onclick=()=>$('#rules').showModal();$('#home').onclick=()=>location.href='/';
 $('#seat').onclick=async()=>{if(net.seat<0){$('#jm').textContent='';$('#join').showModal()}else if(confirm(SOLO?'나갈까요? 이 판은 사라집니다.':'자리에서 나갈까요? 둘 다 나가면 이 판은 사라집니다.')){try{await api('leave');es?.close();location.href='/'}catch(e){draw(why(e))}}};
